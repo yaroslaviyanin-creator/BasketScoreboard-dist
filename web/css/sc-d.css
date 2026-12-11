@@ -1,0 +1,32 @@
+/* ---- Суперкубок: 5. Группы и 6. Итоговое положение (холст 3840×2160) ---- */
+:is(#sc-groups, #kb-groups) { left: 1130px; top: 720px; width: 1580px; }
+:is(#sc-groups, #kb-groups) .gg { display: grid; grid-template-columns: 760px 760px; gap: 60px 60px; justify-content: center; }
+:is(#sc-groups, #kb-groups) .gc { width: 760px; }
+:is(#sc-groups, #kb-groups) .gh { height: 62px; margin-left: auto; width: 330px; background: var(--o); display: flex; align-items: center; justify-content: space-between; padding: 0 0 0 28px; font-size: 38px; }
+:is(#sc-groups, #kb-groups) .gh b { width: 62px; height: 62px; background: #000; color: var(--o); text-align: center; line-height: 62px; font-size: 44px; }
+:is(#sc-groups, #kb-groups) .gr { background: #000; }
+:is(#sc-groups, #kb-groups) .gl { height: 72px; display: flex; align-items: center; padding: 0 0 0 34px; color: #fff; background: #1b1b1b; font-size: 48px; }
+:is(#sc-groups, #kb-groups) .gl.e { background: #262626; }
+:is(#sc-groups, #kb-groups) .gl .r { flex: 1; min-width: 0; }
+:is(#sc-groups, #kb-groups) .gl b { width: 110px; text-align: center; color: var(--o); font-size: 46px; }
+:is(#sc-groups, #kb-groups) .data .gl { height: var(--row-h, 72px); padding: 0 8px; font-size: 32px; }
+:is(#sc-groups, #kb-groups) .data .gl i, :is(#sc-groups, #kb-groups) .data .gl small { flex: 0 0 58px; font-size: 28px; font-style: normal; text-align: center; }
+:is(#sc-groups, #kb-groups) .data .gl small { flex-basis: 40px; color: var(--o); }
+:is(#sc-groups, #kb-groups) .data .keys { background: #101010; height: 40px; color: var(--o); }
+
+#sc-standings { left: 820px; top: 640px; width: 2200px; }
+#sc-standings .ss { display: flex; justify-content: space-between; gap: 40px; }
+#sc-standings .sw { width: 1060px; padding-top: 62px; position: relative; }
+#sc-standings .sh { position: absolute; left: 0; top: 0; height: 62px; display: flex; font-size: 34px; }
+#sc-standings .sh span { background: #000; color: #fff; padding: 0 28px; line-height: 62px; }
+#sc-standings .sh b { background: var(--o); max-width: 520px; padding: 0 28px; line-height: 62px; font-size: 34px; }
+#sc-standings .sb { background: #000; }
+#sc-standings .sl { height: 74px; display: flex; align-items: center; background: #1b1b1b; color: #fff; font-size: 50px; }
+#sc-standings .sl.e { background: #262626; }
+#sc-standings .sl i { width: 70px; text-align: center; font-style: normal; font-size: 34px; color: var(--o); }
+#sc-standings .sl .r { flex: 1; min-width: 0; padding-left: 14px; }
+#sc-standings .sl b { width: 210px; height: 100%; text-align: center; line-height: 74px; background: #000; font-size: 56px; }
+
+/* выезд от краёв экрана (итоговое положение) */
+#sc .scp [data-a="el"] { transform: translateX(-1700px); }
+#sc .scp [data-a="er"] { transform: translateX(1700px); }

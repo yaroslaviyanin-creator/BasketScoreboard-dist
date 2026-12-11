@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Подготовка матча</title>
+<link rel="stylesheet" href="/css/control.css">
+<link rel="stylesheet" href="/css/team-editor.css">
+<style>
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; align-items: start; }
+  .wide { grid-column: 1 / -1; }
+  .form { display: grid; grid-template-columns: 150px 1fr; gap: 6px 10px; align-items: center; }
+  .form input:not([type=checkbox]):not([type=color]), .form select { width: 100%; }
+  .seg button.sel { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 700; }
+  .presets button { padding: 5px 8px; font-size: 12px; }
+  textarea { width: 100%; min-height: 80px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>⚙ ПОДГОТОВКА МАТЧА</h1>
+  <span id="conn" class="conn"></span>
+  <span class="sp"></span>
+  <nav><a href="/">Все страницы</a><a href="/timer.html">Время</a><a href="/stats.html">Статистика</a><a href="/graphics.html">Плашки</a></nav>
+</header>
+<main>
+  <section class="card">
+    <h2>Матч</h2>
+    <div class="form">
+      <label>Формат</label>
+      <div class="row seg" id="mode"><button data-mode="5x5">5 × 5</button><button data-mode="3x3">3 × 3</button></div>
+      <label>Турнир / название</label><input data-f="match.title" placeholder="Кубок губернатора · Финал">
+      <label>Место</label><input data-f="match.venue">
+      <label>Дата</label><input data-f="match.date" type="date">
+      <label id="lblPer">Четверть, мин</label><input data-f="match.periodMin" type="number" min="1" step="0.5">
+      <label>Овертайм, мин</label><input data-f="match.otMin" type="number" min="0" step="0.5">
+      <label>Атака, с</label><div class="row"><input data-f="match.shotFull" type="number" style="width:80px"> <span class="muted small">короткая</span> <input data-f="match.shotShort" type="number" style="width:80px"></div>
+      <label>Игра до (3×3)</label><input data-f="match.scoreLimit" type="number">
+    </div>
+    <details id="rfbDetails" style="margin-top:12px">
+      <summary>Реквизиты бланка РФБ · 5×5</summary>
+      <div class="form" style="margin-top:10px">
+        <label for="rfb-gameNo">Номер игры</label><input id="rfb-gameNo" data-f="match.rfb.gameNo" type="text">
+        <label for="rfb-start">Начало игры</label><input id="rfb-start" data-f="match.rfb.start" type="time">
+        <label for="rfb-end">Окончание игры</label><input id="rfb-end" data-f="match.rfb.end" type="time">
+        <label for="rfb-crew">Старший судья</label><input id="rfb-crew" data-f="match.rfb.crew" type="text">
+        <label for="rfb-ref1">Судья 1</label><input id="rfb-ref1" data-f="match.rfb.ref1" type="text">
+        <label for="rfb-ref2">Судья 2</label><input id="rfb-ref2" data-f="match.rfb.ref2" type="text">
+        <label for="rfb-scorer">Секретарь</label><input id="rfb-scorer" data-f="match.rfb.scorer" type="text">
+        <label for="rfb-assistantScorer">Помощник секретаря</label><input id="rfb-assistantScorer" data-f="match.rfb.assistantScorer" type="text">
+        <label for="rfb-timer">Секундометрист</label><input id="rfb-timer" data-f="match.rfb.timer" type="text">
+        <label for="rfb-shotTimer">Оператор таймера для броска</label><input id="rfb-shotTimer" data-f="match.rfb.shotTimer" type="text">
+        <label for="rfb-homeAssistant">Первый помощник тренера А</label><input id="rfb-homeAssistant" data-f="match.rfb.homeAssistant" type="text">
+        <label for="rfb-awayAssistant">Первый помощник тренера Б</label><input id="rfb-awayAssistant" data-f="match.rfb.awayAssistant" type="text">
+      </div>
+    </details>
+    <div class="row" style="margin-top:12px">
+      <button class="bad" id="newGame">Новая игра: очистить статистику и время</button>
+      <button id="swap">⇄ Поменять команды местами</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Экраны и оформление</h2>
+    <div class="form">
+      <label>Тема оформления</label><select id="theme"></select>
+       <label>Оформление табло</label><select id="edition"><option value="kurchatov">Курчатов Баскет</option><option value="supercup">Суперкубок</option></select>
+      <label>ЛЭД: разрешение</label>
+      <div class="row"><input id="ledW" type="number" style="width:90px"> × <input id="ledH" type="number" style="width:90px"> <span class="muted small">пикс.</span></div>
+      <label></label>
+      <div class="row presets" id="presets"></div>
+      <label>ЛЭД: игроки</label><label><input type="checkbox" data-c="settings.led.showPlayers"> показывать игроков с очками и фолами</label>
+      <label>ЛЭД: анимации</label><label><input type="checkbox" data-c="settings.led.anim"> «+2 / +3» и тайм-ауты</label>
+      <label>ЛЭД: атака</label><label><input type="checkbox" data-c="settings.led.showShot"> показывать время атаки</label>
+    </div>
+    <p class="small muted">Свою тему сделайте так: скопируйте папку <b>themes/default</b>, переименуйте её и поменяйте цвета, шрифты и картинки в <b>theme.css</b>. После этого обновите страницу, и тема появится в списке.</p>
+    <div class="row"><a href="/led.html" target="_blank"><button>Открыть ЛЭД-табло</button></a><a href="/overlay.html?bg=%23336" target="_blank"><button>Открыть плашки</button></a></div>
+  </section>
+
+  <section class="card" id="m3box">
+    <h2>Время атаки: внешний OCR (TXT)</h2>
+    <div class="form">
+      <label>Источник</label>
+      <select id="shotSrc"><option value="internal">Внутренний таймер</option><option value="txt">TXT-файл (OCR)</option></select>
+      <label>Путь к .txt</label><input data-f="settings.shotTxtPath" placeholder="/Users/.../shot.txt или C:\ocr\shot.txt">
+      <label></label><div class="row"><button id="ocrCheck">Проверить файл</button><span id="ocrNow" class="small"></span></div>
+    </div>
+    <p class="small muted">Файл содержит число 0–99 или с десятыми (12, 09, 4.2). Пусто, «-», «--», «off» — атака выключена. При сбое чтения последнее значение держится 2 с, затем индикатор у судьи 1 меняется на «нет обновления».</p>
+  </section>
+  <section class="card" id="sideBox">
+    <h2>Два ЛЭД-экрана · 3×3</h2>
+    <div class="form">
+      <label>Левый (основной)</label><span class="small muted">разрешение выбирается слева: пресет «3×3 Основной» 1408×512</span>
+      <label>Правый: разрешение</label>
+      <div class="row"><input data-f="settings.sideLedWidth" type="number" style="width:90px"> × <input data-f="settings.sideLedHeight" type="number" style="width:90px"> <button id="side1280">1280×256</button></div>
+      <label>Правый экран</label><label><input type="checkbox" data-c="settings.sideLedEnabled"> включён</label>
+      <label>События</label>
+      <div class="col"><label><input type="checkbox" data-c="settings.sideLedShowPoints"> очки (+1 / +2)</label>
+        <label><input type="checkbox" data-c="settings.sideLedShowFouls"> фолы</label>
+        <label><input type="checkbox" data-c="settings.sideLedShowSubs"> замены</label></div>
+      <label>Показ события, мс</label><input data-f="settings.sideLedEventDurationMs" type="number" min="1000" step="500">
+      <label>В покое</label>
+      <select data-f="settings.sideLedIdleMode"><option value="tournament">Турнир и текущий матч</option><option value="nextMatch">Следующий матч сетки</option><option value="players">Игроки на площадке</option><option value="blank">Пусто</option></select>
+    </div>
+    <div class="row" style="margin-top:10px"><a href="/led.html" target="_blank"><button>Открыть левый</button></a><a href="/led-side.html" target="_blank"><button>Открыть правый</button></a><a href="/bracket.html"><button>Турнирная сетка</button></a></div>
+  </section>
+
+  <section class="card team" id="team-home"></section>
+  <section class="card team" id="team-away"></section>
+</main>
+<script src="/js/common.js"></script>
+<script src="/js/team-editor.js"></script>
+<script>
+const $ = BS.$;
+let S = null;
+const PRESETS = [[1408, 512, "3×3 Основной"], [1920, 1080, "Full HD 16:9"], [1280, 720, "HD"], [3840, 2160, "4K"], [1024, 768, "4:3"], [1024, 1024, "квадрат"], [1080, 1920, "вертикаль"], [2560, 320, "лента 8:1"], [1920, 240, "лента"]];
+
+BS.connect((st) => { S = st; render(); });
+fetch("/api/themes").then((r) => r.json()).then((list) => {
+  $("#theme").innerHTML = list.map((t) => `<option value="${BS.esc(t.id)}">${BS.esc(t.name)}</option>`).join("");
+  if (S) $("#theme").value = S.settings.theme;
+});
+
+$("#shotSrc").onchange = (e) => BS.act("shotSource", { source: e.target.value }).catch(() => { $("#shotSrc").value = S.settings.shotSource; });
+$("#side1280").onclick = () => BS.patch("settings", { sideLedWidth: 1280, sideLedHeight: 256 });
+$("#ocrCheck").onclick = async () => {
+  const path = S.settings.shotTxtPath || BS.$('[data-f="settings.shotTxtPath"]').value;
+  try {
+    const r = await BS.post("/api/shot-txt/check", { path });
+    const txt = { value: "значение " + r.value, off: "атака выключена", empty: "файл пуст", bad: "недопустимое значение", missing: "файл не найден", locked: "файл занят" }[r.kind] || r.kind;
+    BS.toast("Файл: " + txt);
+  } catch (e) { BS.toast("Ошибка: " + e.message); }
+};
+
+function getPath(o, p) { return p.split(".").reduce((a, k) => (a ? a[k] : undefined), o); }
+function patchPath(path, value) {
+  const keys = path.split("."), last = keys.pop();
+  return BS.patch(keys.join("."), { [last]: value });
+}
+
+function focusedIn(el) { return el && el.contains(document.activeElement) && document.activeElement !== document.body; }
+
+if (location.hash === "#rfbDetails") $("#rfbDetails").open = true;
+
+function render() {
+  $("#rfbDetails").hidden = S.match.mode !== "5x5";
+  BS.$$("#mode [data-mode]").forEach((b) => b.classList.toggle("sel", b.dataset.mode === S.match.mode));
+  $("#lblPer").textContent = S.match.mode === "3x3" ? "Игра, мин" : "Четверть, мин";
+  $("#shotSrc").value = S.settings.shotSource || "internal";
+  const ocr = BS.shotOcrState(S), v = S.settings.shotTxtValue;
+  $("#ocrNow").textContent = (S.settings.shotSource === "txt" ? ocr.text + (v != null ? " · сейчас: " + v : "") : "");
+  $("#ocrNow").style.color = { ok: "var(--ok)", warn: "var(--warn)", bad: "var(--bad)" }[ocr.cls] || "";
+  BS.$$("[data-f]").forEach((el) => { if (el !== document.activeElement) el.value = getPath(S, el.dataset.f) ?? ""; });
+  BS.$$("[data-c]").forEach((el) => (el.checked = !!getPath(S, el.dataset.c)));
+  if ($("#theme").options.length) $("#theme").value = S.settings.theme;
+  if (document.activeElement !== $("#edition")) $("#edition").value = BS.normEdition(S.settings.edition);
+  if (document.activeElement !== $("#ledW")) $("#ledW").value = S.settings.led.w;
+  if (document.activeElement !== $("#ledH")) $("#ledH").value = S.settings.led.h;
+  $("#presets").innerHTML = PRESETS.map(([w, h, n]) => `<button data-w="${w}" data-h="${h}">${n}<br><span class="muted">${w}×${h}</span></button>`).join("");
+  BS.$$("#presets button").forEach((b) => (b.onclick = () => BS.patch("settings.led", { w: +b.dataset.w, h: +b.dataset.h })));
+  for (const t of ["home", "away"]) {
+    const box = $("#team-" + t);
+    if (!focusedIn(box)) renderTeam(t);
+  }
+}
+
+BS.$$("#mode [data-mode]").forEach((b) => (b.onclick = () => {
+  if (b.dataset.mode === S.match.mode) return;
+  if (S.events.length && !confirm("Сменить формат? Время сбросится на начало игры.")) return;
+  BS.act("applyMode", { mode: b.dataset.mode }).then(() => {
+    // для 3×3 по умолчанию основной экран 1408×512 (только если размер не менялся с дефолта)
+    if (b.dataset.mode === "3x3" && S.settings.led.w === 1920 && S.settings.led.h === 1080) BS.patch("settings.led", { w: 1408, h: 512, showPlayers: false });
+  });
+}));
+BS.$$("[data-f]").forEach((el) => (el.onchange = () => patchPath(el.dataset.f, el.type === "number" ? +el.value : el.value)));
+BS.$$("[data-c]").forEach((el) => (el.onchange = () => patchPath(el.dataset.c, el.checked)));
+$("#theme").onchange = (e) => BS.patch("settings", { theme: e.target.value });
+$("#edition").onchange = (e) => BS.patch("settings", { edition: e.target.value });   // «Суперкубок» / обычный турнир: меняет табло, боковую ленту и заглушку на всех экранах
+$("#ledW").onchange = $("#ledH").onchange = () => BS.patch("settings.led", { w: +$("#ledW").value, h: +$("#ledH").value });
+$("#newGame").onclick = () => { if (confirm("Очистить всю статистику, журнал и время? Команды и составы останутся.")) BS.act("newGame"); };
+$("#swap").onclick = () => BS.act("swapTeams");
+
+// ------------------------------------------------ команды
+function renderTeam(t) {
+  const editor = setupEditors[t] ||= new TeamEditor.Editor($('#team-'+t), {
+    colorKey:'color2', title:t==='home' ? 'Команда 1 (слева)' : 'Команда 2 (справа)', coachOverride:true,
+    save:delta=>saveTeamFields(t,delta), clear:()=>confirm('Удалить всех игроков команды?'),
+    mayDelete:p=>!S.events.some(e=>(e.player===p.id || e.playerIn===p.id) && !e.undone) || confirm('У игрока есть статистика. Всё равно удалить?'),
+  });
+  const shadow=setupSaves[t].shadow;
+  for(const key of Object.keys(shadow)) if(JSON.stringify(shadow[key])===JSON.stringify(S.teams[t][key])) delete shadow[key];
+  editor.sync({...S.teams[t],...shadow},S.match.mode);
+}
+
+const setupEditors={}, setupSaves={home:{delta:{},shadow:{}},away:{delta:{},shadow:{}}};
+function saveTeamFields(t,delta) {
+  const d=setupSaves[t];Object.assign(d.delta,delta);Object.assign(d.shadow,delta);
+  clearTimeout(d.timer);d.timer=setTimeout(()=>flushSetup(t),260);
+}
+async function flushSetup(t) {
+  const d=setupSaves[t];
+  if(d.sending || !Object.keys(d.delta).length)return;
+  const patch=d.delta;d.delta={};d.sending=true;
+  try {await BS.patch('teams.'+t,patch);}
+  catch(e) {d.delta={...patch,...d.delta};d.sending=false;return;}
+  d.sending=false;if(Object.keys(d.delta).length)flushSetup(t);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Плашки — трансляция</title>
+<link rel="stylesheet" href="/css/overlay-base.css">
+<link rel="stylesheet" id="theme-css" href="/themes/default/theme.css">
+</head>
+<body class="overlay">
+<div id="stage">
+  <!-- верхний счёт -->
+  <div id="bug" class="pnl bug">
+    <div class="bt home" data-t="home">
+      <div class="stripe"></div>
+      <img class="logo" alt="">
+      <span class="tn"></span>
+      <span class="tos"></span>
+      <span class="sc">0</span>
+      <span class="fl"></span>
+      <div class="pops"></div>
+    </div>
+    <div class="bt away" data-t="away">
+      <div class="stripe"></div>
+      <img class="logo" alt="">
+      <span class="tn"></span>
+      <span class="tos"></span>
+      <span class="sc">0</span>
+      <span class="fl"></span>
+      <div class="pops"></div>
+    </div>
+    <div class="bclock">
+      <span class="per"></span>
+      <span class="gt">10:00</span>
+    </div>
+    <div class="bshot"><span class="sh">24</span></div>
+  </div>
+
+  <!-- нижние плашки -->
+  <div id="card" class="pnl lower card"></div>
+  <div id="timeout" class="pnl lower timeout"></div>
+  <div id="title" class="pnl lower title"></div>
+
+  <!-- полноэкранные -->
+  <div id="lineup" class="pnl full lineup"></div>
+  <div id="compare" class="pnl full compare"></div>
+  <div id="leaders" class="pnl full leaders"></div>
+  <div id="summary" class="pnl full summary"></div>
+</div>
+<script src="/js/common.js"></script>
+<script src="/js/plates.js"></script>
+<script>
+const stage = document.getElementById("stage");
+BS.fitStage(stage, 1920, 1080);
+const params = new URLSearchParams(location.search);
+// ?preview=1 — для превью в пульте титровальщика (показывает фон)
+if (params.get("bg")) document.body.style.background = params.get("bg");
+
+const watch = BS.eventWatcher();
+BS.connect((st, D) => {
+  Plates.render(st, D);
+  watch(st, (ev) => Plates.onEvent(st, BS.derive(st), ev));
+});
+(function loop() { if (BS.state) Plates.tick(BS.state); requestAnimationFrame(loop); })();
+</script>
+</body>
+</html>

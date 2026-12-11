@@ -1,0 +1,58 @@
+/* ---- 3. Состав одной команды ---- */
+#sc-roster1 { left:200px; top:1640px; width:1651px; height:300px; }
+#sc-roster1 .tab { position:absolute; right:0; top:0; min-width:385px; padding:0 30px; white-space:nowrap; height:67px; background:var(--o); font-size:46px; line-height:67px; text-align:center; }
+#sc-roster1 .tile { position:absolute; left:0; top:67px; width:175px; height:233px; }
+#sc-roster1 .bar { position:absolute; left:175px; top:67px; width:15px; height:233px; background:var(--b); }
+#sc-roster1 .grid { position:absolute; left:190px; top:67px; right:0; height:233px; display:grid; grid-template-columns:173px 544px 174px 1fr; grid-template-rows:116px 117px; }
+#sc-roster1 .grid > div { display:flex; align-items:center; white-space:nowrap; overflow:hidden; font-size:56px; }
+#sc-roster1 .grid .num { justify-content:center; font-size:68px; }
+#sc-roster1 .grid .nm { padding-left:26px; }
+#sc-roster1 .grid > div:nth-child(8n+1), #sc-roster1 .grid > div:nth-child(8n+3), #sc-roster1 .grid > div:nth-child(8n+6), #sc-roster1 .grid > div:nth-child(8n+8) { background:var(--l); }
+#sc-roster1 .grid > div:nth-child(8n+2), #sc-roster1 .grid > div:nth-child(8n+4), #sc-roster1 .grid > div:nth-child(8n+5), #sc-roster1 .grid > div:nth-child(8n+7) { background:var(--g); }
+/* ---- 7. Расписание / результаты ---- */
+#sc-schedule { left:1100px; top:800px; width:1581px; height:394px; }
+#sc-schedule .tile { position:absolute; left:0; top:0; width:158px; height:158px; }
+#sc-schedule .stage { position:absolute; left:158px; top:0; width:98px; height:158px; background:var(--o); }
+#sc-schedule .stage span { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) rotate(-90deg); font-size:38px; white-space:nowrap; }
+#sc-schedule .main { position:absolute; left:256px; top:0; right:0; }
+#sc-schedule .hd { height:93px; background:var(--l); display:flex; align-items:center; justify-content:space-between; padding:0 28px 0 24px; font-size:70px; }
+#sc-schedule .hd .y { color:var(--o); }
+#sc-schedule .sub { height:65px; background:#000; color:#fff; display:flex; justify-content:space-between; font-size:38px; line-height:65px; padding-left:24px; }
+#sc-schedule .sub .tm { width:304px; background:var(--o); color:#000; text-align:center; padding:0; }
+#sc-schedule .rw { height:118px; display:flex; position:relative; }
+#sc-schedule .rw .g { position:absolute; left:-98px; top:0; width:98px; height:100%; background:#000; color:var(--o); text-align:center; font-size:50px; line-height:118px; }
+#sc-schedule .rw .t { flex:1; padding-left:28px; display:flex; align-items:center; font-size:66px; white-space:nowrap; overflow:hidden; background:var(--g); }
+#sc-schedule .rw.e .t { background:var(--l); }
+#sc-schedule .rw .t i { font-style:normal; color:var(--o); margin:0 22px; }
+#sc-schedule .rw .v { width:304px; display:flex; align-items:center; justify-content:center; font-size:84px; background:var(--l); }
+#sc-schedule .rw.e .v { background:var(--g); }
+#sc-schedule .rw .v.with-meta { flex-direction:column; font-size:65px; line-height:1; }
+#sc-schedule .rw .v small { font-size:30px; }
+#sc-schedule .band { height:65px; background:#000; color:#fff; display:flex; justify-content:space-between; font-size:38px; line-height:65px; padding-left:24px; }
+#sc-schedule .band .tm { width:304px; background:var(--o); color:#000; text-align:center; }
+/* ---- 8. Персона ---- */
+#sc-persona { left:200px; top:1860px; width:1485px; height:290px; }
+#sc-persona .tab { position:absolute; left:0; top:0; height:66px; min-width:300px; max-width:900px; background:var(--o); padding:0 34px; font-size:50px; line-height:66px; white-space:nowrap; }
+#sc-persona .mn { position:absolute; left:0; right:0; top:66px; height:119px; background:var(--l); display:flex; }
+#sc-persona .mn .nm { flex:1; padding-left:40px; font-size:66px; line-height:119px; white-space:nowrap; overflow:hidden; }
+#sc-persona .mn .nu { width:196px; background:var(--g); text-align:center; font-size:84px; line-height:119px; }
+#sc-persona .bt { position:absolute; left:0; right:0; top:185px; height:66px; background:#000; color:#fff; display:flex; align-items:center; font-size:46px; }
+#sc-persona .bt .rl { color:var(--o); padding-left:40px; font-size:46px; width:860px; }
+#sc-persona .bt .m { width:374px; } #sc-persona .bt .e { flex:1; }
+/* ---- 9/10. Превью матча / Итоговый счёт ---- */
+#sc-result { left:1062px; top:1660px; width:1716px; height:411px; }
+#sc-result .lb { position:absolute; left:590px; top:0; width:537px; height:66px; background:#000; color:var(--o); text-align:center; font-size:50px; line-height:66px; letter-spacing:.06em; }
+#sc-result .bar { position:absolute; left:0; top:66px; width:1716px; height:117px; background:var(--l); display:flex; align-items:center; }
+#sc-result .bar::before { content:''; position:absolute; left:0; top:0; bottom:0; width:15px; background:var(--b); }
+#sc-result .bar::after { content:''; position:absolute; right:0; top:0; bottom:0; width:15px; background:var(--p); }
+#sc-result .sd { width:764px; display:flex; align-items:center; padding:0 28px 0 62px; }
+#sc-result .sd.L { justify-content:flex-start; } #sc-result .sd.L .tn { margin-left:auto; } #sc-result .sd.R { justify-content:space-between; padding:0 62px 0 28px; flex-direction:row-reverse; }
+#sc-result .sd .tn { font-size:56px; white-space:nowrap; overflow:hidden; } #sc-result .sd .ct { font-size:30px; max-width:190px; line-height:.9; }
+#sc-result .sd.R .tn { margin-right:auto; }
+#sc-result .cn { width:188px; flex:none; align-self:stretch; }
+#sc-result .sc2 { position:absolute; left:590px; top:183px; width:537px; height:117px; display:flex; background:var(--g); }
+#sc-result .sc2 .a, #sc-result .sc2 .b { width:174px; text-align:center; font-size:84px; line-height:117px; display:flex; align-items:center; justify-content:center; }
+#sc-result .sc2 .m { width:188px; background:var(--o); }
+#sc-result .logo.big { position:absolute; left:764px; top:66px; width:188px; height:234px; }
+#sc-result .ft { position:absolute; left:590px; top:300px; width:537px; height:66px; background:var(--l); display:flex; justify-content:space-between; align-items:center; padding:0 36px 0 20px; font-size:44px; }
+#sc-result .ft .fixture-meta { flex: none; margin-left: 12px; font-size: 36px; }

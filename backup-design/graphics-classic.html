@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Титровальщик — плашки</title>
+<link rel="stylesheet" href="/css/control.css">
+<style>
+  main { display: grid; grid-template-columns: 1fr 520px; gap: 12px; padding: 12px; align-items: start; }
+  .prev { position: relative; width: 100%; aspect-ratio: 16/9; border-radius: 10px; overflow: hidden;
+    background: #333 repeating-conic-gradient(#2a2a2a 0 25%, #333 0 50%) 0 0 / 32px 32px; }
+  .prev iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .plates { display: grid; grid-template-columns: 1fr; gap: 6px; }
+  .pl { display: flex; align-items: center; gap: 8px; padding: 8px; background: var(--panel2); border-radius: 10px; }
+  .pl .nm { flex: 1; font-weight: 600; }
+  .pl .nm small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
+  .pl button.tg { min-width: 110px; font-weight: 700; }
+  .pl.live { box-shadow: inset 4px 0 0 var(--ok); }
+  .seg button { padding: 6px 10px; }
+  .seg button.sel { background: var(--accent); color: #111; border-color: var(--accent); }
+  .roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 5px; max-height: 300px; overflow: auto; }
+  .roster button { text-align: left; padding: 6px 8px; font-size: 13px; }
+  .roster button b { color: var(--c); margin-right: 4px; }
+  .roster button.sel { outline: 2px solid var(--accent); }
+  .roster button.court { background: #23324a; }
+  .allout { width: 100%; padding: 12px; font-weight: 800; background: #6e1d1d; border-color: #9a2a2a; }
+  textarea { width: 100%; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>🎬 ТИТРОВАЛЬЩИК — ПЛАШКИ</h1>
+  <span id="conn" class="conn"></span>
+  <span class="sp"></span>
+  <nav><a href="/gtzip.html">Шаблоны GTZIP</a><a href="/">Все страницы</a><a href="/overlay.html" target="_blank">Плашки (OBS)</a><a href="/led.html" target="_blank">ЛЭД</a><a href="/setup.html">Подготовка</a></nav>
+</header>
+<main>
+  <section class="col">
+    <div class="prev"><iframe src="/overlay.html" title="Превью"></iframe></div>
+    <div class="card">
+      <h3>Карточка игрока</h3>
+      <div class="row seg" id="cardTeam" style="margin-bottom:8px"></div>
+      <div class="roster" id="cardRoster"></div>
+      <p class="small muted" style="margin:8px 0 0">Клик по игроку выбирает его. Если карточка уже в эфире, она сразу переключится на этого игрока. Двойной клик выбирает игрока и выводит карточку.</p>
+    </div>
+  </section>
+  <aside class="col">
+    <div class="card">
+      <h3>Плашки в эфире</h3>
+      <div class="plates" id="plates"></div>
+      <button class="allout" id="allOut" style="margin-top:10px">Убрать всё, кроме счёта <span class="kbd" id="allOutKey"></span></button>
+    </div>
+    <div class="card">
+      <h3>Автоматика</h3>
+      <div class="col small">
+        <label><input type="checkbox" id="autoScore"> Вылет «+2 / +3» и автор очков под счётом</label>
+        <label><input type="checkbox" id="autoFoul"> Плашка фола под счётом</label>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Титр (свой текст)</h3>
+      <div class="col">
+        <input id="t1" placeholder="Строка 1 — например: КУБОК ГУБЕРНАТОРА · ФИНАЛ">
+        <input id="t2" placeholder="Строка 2 (необязательно)">
+      </div>
+    </div>
+    <div class="card">
+      <h3>Подпись «Итог матча»</h3>
+      <input id="sumText" placeholder="СЧЁТ МАТЧА (по умолчанию) / ФИНАЛ / ПЕРЕРЫВ…" style="width:100%">
+      <div class="row" style="margin-top:6px">
+        <button data-sum="ПЕРЕРЫВ">Перерыв</button><button data-sum="ФИНАЛ">Финал</button><button data-sum="">По умолчанию</button>
+      </div>
+    </div>
+  </aside>
+</main>
+<script src="/js/common.js"></script>
+<script src="/js/shortcuts.js"></script>
+<script>
+const $ = BS.$;
+let S = null, D = null, cardTeam = "home";
+
+const PLATES = [
+  { id: "scorebug", name: "Верхний счёт", hint: "время, атака, фолы", key: "1", get: (g) => g.scorebug, set: (v) => ({ scorebug: v }) },
+  { id: "card", name: "Карточка игрока", hint: "выбранный игрок со статистикой", key: "2", get: (g) => g.card.on, set: (v) => ({ card: { on: v } }), exclusive: true },
+  { id: "lineup", name: "Состав", hint: "", key: "3", get: (g) => g.lineup.on, set: (v) => ({ lineup: { on: v } }), exclusive: true, extra: "lineup" },
+  { id: "compare", name: "Статистика команд", hint: "сравнение по показателям", key: "4", get: (g) => g.compare, set: (v) => ({ compare: v }), exclusive: true },
+  { id: "leaders", name: "Лидеры матча", hint: "очки, подборы, передачи", key: "5", get: (g) => g.leaders, set: (v) => ({ leaders: v }), exclusive: true },
+  { id: "summary", name: "Итог / счёт по четвертям", hint: "", key: "6", get: (g) => g.summary, set: (v) => ({ summary: v }), exclusive: true },
+  { id: "timeout", name: "Тайм-аут", hint: "", key: "7", get: (g) => g.timeout.on, set: (v) => ({ timeout: { on: v } }), exclusive: true, extra: "team" },
+  { id: "title", name: "Титр", hint: "свой текст ниже", key: "8", get: (g) => g.title.on, set: (v) => ({ title: { on: v } }), exclusive: true },
+];
+const OFF_ALL = { card: { on: false }, lineup: { on: false }, compare: false, leaders: false, summary: false, timeout: { on: false }, title: { on: false } };
+
+BS.connect((st, d) => { S = st; D = d; render(); });
+
+function toggle(pl) {
+  const on = !pl.get(S.graphics);
+  const patch = on && pl.exclusive ? Object.assign({}, OFF_ALL) : {};
+  Object.assign(patch, mergeDeep(patch, pl.set(on)));
+  BS.patch("graphics", patch);
+}
+function mergeDeep(a, b) { const o = JSON.parse(JSON.stringify(a)); for (const k in b) o[k] = typeof b[k] === "object" && o[k] ? Object.assign({}, o[k], b[k]) : b[k]; return o; }
+
+function render() {
+  $("#allOutKey").textContent = keyLabel("allOut");
+  const g = S.graphics, tm = S.teams;
+  $("#plates").innerHTML = PLATES.map((pl) => {
+    const on = pl.get(g);
+    let extra = "";
+    if (pl.extra === "lineup") {
+      extra = `<div class="seg row" style="margin-top:4px">${["home", "away"].map((t) => `<button data-lt="${t}" class="${g.lineup.team === t ? "sel" : ""}">${BS.esc(tm[t].short || tm[t].name)}</button>`).join("")}
+        ${[["court", "На площадке"], ["start", "Старт"], ["full", "Весь"]].map(([m, l]) => `<button data-lm="${m}" class="${g.lineup.mode === m ? "sel" : ""}">${l}</button>`).join("")}</div>`;
+    }
+    if (pl.extra === "team") {
+      extra = `<div class="seg row" style="margin-top:4px">${["home", "away"].map((t) => `<button data-tt="${t}" class="${g.timeout.team === t ? "sel" : ""}">${BS.esc(tm[t].short || tm[t].name)}</button>`).join("")}</div>`;
+    }
+    return `<div class="pl ${on ? "live" : ""}"><div class="nm">${pl.name} <span class="kbd">${keyLabel(pl.id)}</span><small>${pl.hint}</small>${extra}</div>
+      <button class="tg ${on ? "on" : ""}" data-pl="${pl.id}">${on ? "В ЭФИРЕ" : "Показать"}</button></div>`;
+  }).join("");
+  BS.$$("[data-pl]").forEach((b) => (b.onclick = () => toggle(PLATES.find((p) => p.id === b.dataset.pl))));
+  BS.$$("[data-lt]").forEach((b) => (b.onclick = () => BS.patch("graphics.lineup", { team: b.dataset.lt })));
+  BS.$$("[data-lm]").forEach((b) => (b.onclick = () => BS.patch("graphics.lineup", { mode: b.dataset.lm })));
+  BS.$$("[data-tt]").forEach((b) => (b.onclick = () => BS.patch("graphics.timeout", { team: b.dataset.tt })));
+
+  $("#autoScore").checked = g.autoScore;
+  $("#autoFoul").checked = g.autoFoul;
+  if (document.activeElement !== $("#t1")) $("#t1").value = g.title.line1 || "";
+  if (document.activeElement !== $("#t2")) $("#t2").value = g.title.line2 || "";
+  if (document.activeElement !== $("#sumText")) $("#sumText").value = g.summaryText || "";
+
+  $("#cardTeam").innerHTML = ["home", "away"].map((t) => `<button data-ct="${t}" class="${cardTeam === t ? "sel" : ""}" style="border-left:4px solid ${tm[t].color}">${BS.esc(tm[t].name)}</button>`).join("");
+  BS.$$("[data-ct]").forEach((b) => (b.onclick = () => { cardTeam = b.dataset.ct; render(); }));
+  const ps = (tm[cardTeam].players || []).slice().sort((a, b) => (parseInt(a.num) || 999) - (parseInt(b.num) || 999));
+  const T = D.teams[cardTeam];
+  $("#cardRoster").innerHTML = ps.map((p) => {
+    const L = T.players[p.id] || BS.emptyLine();
+    const sel = g.card.team === cardTeam && g.card.player === p.id;
+    return `<button data-p="${p.id}" class="${sel ? "sel" : ""} ${L.onCourt ? "court" : ""}" style="--c:${tm[cardTeam].color}"><b>${BS.esc(p.num)}</b>${BS.esc(p.last || p.first)}<br><span class="small muted">${L.pts} оч · ${BS.reb(L)} подб · ${L.ast} пер</span></button>`;
+  }).join("") || '<span class="muted small">Нет игроков</span>';
+  BS.$$("#cardRoster [data-p]").forEach((b) => {
+    b.onclick = () => BS.patch("graphics.card", { team: cardTeam, player: b.dataset.p });
+    b.ondblclick = () => BS.patch("graphics", Object.assign({}, OFF_ALL, { card: { on: true, team: cardTeam, player: b.dataset.p } }));
+  });
+}
+
+$("#autoScore").onchange = (e) => BS.patch("graphics", { autoScore: e.target.checked });
+$("#autoFoul").onchange = (e) => BS.patch("graphics", { autoFoul: e.target.checked });
+$("#t1").onchange = (e) => BS.patch("graphics.title", { line1: e.target.value });
+$("#t2").onchange = (e) => BS.patch("graphics.title", { line2: e.target.value });
+$("#sumText").onchange = (e) => BS.patch("graphics", { summaryText: e.target.value });
+BS.$$("[data-sum]").forEach((b) => (b.onclick = () => BS.patch("graphics", { summaryText: b.dataset.sum })));
+$("#allOut").onclick = () => BS.patch("graphics", OFF_ALL);
+
+const actions = Object.fromEntries(PLATES.map(pl => [pl.id, [pl.name, "Digit" + pl.key, () => toggle(pl)]]));
+actions.allOut = ["Убрать всё, кроме счёта", "Escape", () => $("#allOut").click()];
+const keyLabel = Shortcuts.mount("graphics", actions, { ready: () => S, onChange: () => S && render() });
+</script>
+</body>
+</html>

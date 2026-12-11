@@ -1,0 +1,36 @@
+/* Послойные IN/OUT-анимации плашек (/gt-overlay.html).
+   Фазы ячейки: (нет класса) → .on + .is-entering → .is-visible → .is-leaving → (нет класса).
+   Слой = элемент с data-a; в начале и в конце он находится в «скрытом» состоянии (маска clip-path + сдвиг).
+   Задержки --ai (вход) и --ao (выход, обратный порядок) выставляет SC.anim() из sc-anim.js. */
+#sc .scp { opacity: 1; transform: none; transition: none; visibility: hidden; }
+#sc .scp.on { visibility: visible; }
+
+#sc .scp [data-a] {
+  transition-property: clip-path, transform, opacity;
+  transition-duration: .62s;
+  transition-timing-function: cubic-bezier(.22, 1, .36, 1);   /* вход */
+  transition-delay: var(--ai, 0ms);
+}
+/* скрытые состояния по направлению выезда */
+#sc .scp [data-a="wr"] { clip-path: inset(0 100% 0 0); transform: translateX(-36px); }   /* слева направо */
+#sc .scp [data-a="wl"] { clip-path: inset(0 0 0 100%); transform: translateX(36px); }    /* справа налево */
+#sc .scp [data-a="wu"] { clip-path: inset(100% 0 0 0); transform: translateY(36px); }    /* снизу вверх */
+#sc .scp [data-a="wd"] { clip-path: inset(0 0 100% 0); transform: translateY(-36px); }   /* сверху вниз */
+#sc .scp [data-a="pop"] { clip-path: inset(50% 50% 50% 50%); opacity: 0; }                /* блок логотипа из центра */
+#sc .scp [data-a="ctr"] { clip-path: inset(0 50% 0 50%); }                                 /* из центра в обе стороны */
+#sc .scp [data-a="fade"] { opacity: 0; }
+#sc .scp [data-a="wuf"] { clip-path: inset(100% 0 0 0); transform: translateY(48px); opacity: 0; }   /* снизу вверх + проявление (судейский просмотр) */
+
+/* конечная маска с «запасом» -400px: она не обрезает элементы, выступающие за свой бокс (подписи, тени),
+   и остаётся интерполируемой с inset() при выходе (с none анимация бы не работала) */
+#sc .scp.is-entering [data-a], #sc .scp.is-visible [data-a] { clip-path: inset(-400px -400px -400px -400px); transform: none; opacity: 1; }
+#sc .scp.is-visible [data-a] { transition: none; }
+
+/* выход: те же слои в обратном порядке, ускоренный easing */
+#sc .scp.is-leaving [data-a] {
+  transition-duration: .42s;
+  transition-timing-function: cubic-bezier(.55, 0, .78, 0);
+  transition-delay: var(--ao, 0ms);
+}
+/* ?still — статичный кадр без анимации (для скриншотов) */
+#sc.still .scp [data-a] { transition: none !important; }

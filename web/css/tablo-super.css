@@ -1,0 +1,42 @@
+/* Тема «Суперкубок»: включается атрибутом html[data-edition=super] (state.settings.edition).
+   Фоны и маски выгружены из PSD «Супер Кубок» в assets/tablo/super. Положение текста такое же, как в основной теме:
+   на PNG-макетах Суперкубка цифры и подписи стоят в тех же местах (проверено измерением по пикселям).
+   В PSD шрифт Fonema-Bold, его в проекте нет, поэтому остаётся Adderley. */
+html[data-edition=super] .tbstage { color: #000; }
+
+/* ---------- основное табло 1408×512 */
+html[data-edition=super] #board .bg { content: url(/assets/tablo/super/board_bg.png); }
+html[data-edition=super] #board .frame { content: url(/assets/tablo/super/board_mask.png); left: 0; top: 0; width: 1408px; height: 512px; }
+html[data-edition=super] #board .plate { display: none; }   /* в макете Суперкубка плашки под атакой нет */
+html[data-edition=super] .fv.b1, html[data-edition=super] .fv.b2 { color: #fff; }
+html[data-edition=super] #shot.zero, html[data-edition=super] #shot.low { color: #fff; }
+
+/* Fonema-Bold шире Adderley: двузначный счёт при 364 px заходил на строку «Фолы» и доходил до окна овертайма.
+   348 px и общая верхняя линия для обеих команд (у гостей в основной теме стоит смещение +5 px под Adderley). */
+html[data-edition=super] .score { font-size: 300px; top: 123px; }
+html[data-edition=super] .score.away { top: 123px; }
+html[data-edition=super] .score.home { left: 128px; }   /* шахматная полоса фона занимает x 0–60: цифры хозяев не заходят на неё */
+html[data-edition=super] #board { --score3: 205px; }   /* трёхзначный счёт на Fonema-Bold */
+/* «ОВЕРТАЙМ ДО 2 ОЧКОВ» на Fonema-Bold шире: окно 444–824 (центр прежний, 634), чтобы не заходить под двузначный счёт гостей (с x≈836) */
+html[data-edition=super] #clock.ot { left: 452px; width: 372px; }
+
+/* ---------- боковая лента 1280×256 */
+html[data-edition=super] #s-pts .bg { content: url(/assets/tablo/super/points_bg.png); }
+html[data-edition=super] #s-st .bg { content: url(/assets/tablo/super/stats_bg.png); }
+html[data-edition=super] #s-sub .bg { content: url(/assets/tablo/super/sub_bg.png); }
+html[data-edition=super] #s-pts .frame { content: url(/assets/tablo/super/points_mask.png); }
+html[data-edition=super] #s-st .frame { content: url(/assets/tablo/super/stats_mask.png); }
+html[data-edition=super] #s-sub .frame { content: url(/assets/tablo/super/sub_mask.png); }
+html[data-edition=super] #side .frame { left: 0; top: 0; width: 1280px; height: 256px; }   /* маски выгружены на весь холст */
+
+/* окна фото (координаты, вырезка и обычное фото) общие с темой «Курчатов» — см. tablo-side.css */
+
+/* Компенсация .dg (+.3em) подобрана под Adderley; у Fonema-Bold цифры уже по центру строки (замер ink-боксов), поэтому без неё.
+   Заглушка «логотип + номер» без фото тоже на Fonema-Bold, иначе номер рисуется другим шрифтом, чем вся сцена. */
+html[data-edition=super] #side .dg { padding-top: 0; }
+html[data-edition=super] #s-pts { --val-mb: 3px; }
+html[data-edition=super] #s-st { --st-cols-top: 156px; --st-gap: 6px; --num-dy: 0px; --name-dy: 0px; }
+html[data-edition=super] #side .photo .stub b { font-family: 'Fonema-Bold', 'Adderley', 'Bahnschrift', 'Arial Narrow', Arial, sans-serif; }
+
+/* Fonema-Bold: подхватывается, как только файл лежит в web/fonts/ (см. fonts/README.txt); иначе остаётся Adderley */
+html[data-edition=super] .tbstage, html[data-edition=super] .lbl, html[data-edition=super] .sm { font-family: 'Fonema-Bold', 'Adderley', 'Bahnschrift', 'DIN Condensed', 'Arial Narrow', Arial, sans-serif; }

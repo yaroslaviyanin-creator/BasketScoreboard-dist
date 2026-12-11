@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Судья 1 — время</title>
+<link rel="stylesheet" href="/css/control.css">
+<style>
+  main { display: grid; grid-template-columns: 1fr 360px; gap: 14px; padding: 14px; }
+  .clocks { display: grid; grid-template-columns: 1.6fr 1fr; gap: 14px; }
+  .big { text-align: center; padding: 18px 10px; }
+  .big .lbl { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
+  .big .val { font-size: clamp(64px, 11vw, 170px); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; margin: 8px 0 4px; }
+  .big.run .val { color: var(--ok); }
+  .big.stop .val { color: #fff; }
+  .shot .val { color: var(--warn) !important; }
+  .shot.zero .val { color: var(--bad) !important; animation: blink .5s steps(2) infinite; }
+  .shot.off .val { color: #444 !important; }
+  @keyframes blink { 50% { opacity: .3; } }
+  .startbtn { width: 100%; font-size: 30px; font-weight: 800; padding: 22px; border-radius: 14px; margin-top: 10px; }
+  .startbtn.go { background: #16683d; border-color: #27c26c; }
+  .startbtn.halt { background: #8a1c1c; border-color: #ef4444; }
+  .btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .btns button { padding: 14px 6px; font-size: 18px; font-weight: 700; }
+  .btns button small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+  .shotbtns button { font-size: 26px; }
+  .periodbox { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 6px; }
+  .periodbox .p { font-size: 34px; font-weight: 800; min-width: 160px; text-align: center; }
+  .score { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; text-align: center; }
+  .score .n { font-size: 54px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .score .nm { font-weight: 700; }
+  .score .meta { font-size: 12px; color: var(--muted); }
+  .bonus { color: var(--bad); font-weight: 800; }
+  .arrow button { flex: 1; font-size: 22px; }
+  .arrow button.on { background: var(--accent); color: #111; border-color: var(--accent); }
+  .keys { font-size: 12px; color: var(--muted); line-height: 1.9; }
+  .set input { width: 90px; font-size: 18px; text-align: center; }
+  .win { color: var(--warn); font-weight: 800; text-align: center; font-size: 18px; margin-top: 6px; }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } .clocks { grid-template-columns: 1fr; } }
+  main { display: block; max-width: 1480px; margin: auto; }
+  .clocks { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  .clock-tools { text-align: left; margin: 14px 0 0; }
+  .clock-tools summary { color: var(--muted); cursor: pointer; }
+  .match-strip { text-align: center; }
+  .shotbtns button { min-height: 72px; background: #423410; border-color: #936e1b; }
+  @media (max-width: 700px) { .clocks { grid-template-columns: 1fr; } }
+  .big .val.ot { font-size: clamp(30px, 5.2vw, 78px); line-height: 1.15; color: var(--accent); letter-spacing: 0; }
+  .big .val.ot small { display: block; font-size: .55em; color: #fff; }
+  .m3 .clock-tools > summary { display: none; }
+  .m3 .clock-tools { margin-top: 12px; }
+  .ocr { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 8px; display: inline-block; margin-bottom: 6px; }
+  .ocr.ok { background: #123b24; color: var(--ok); }
+  .ocr.warn { background: #473a0a; color: var(--warn); }
+  .ocr.bad { background: #4a1414; color: var(--bad); }
+  .ocr.off { display: none; }
+  #shotManual.dim { opacity: .3; pointer-events: none; }
+  #srcTxt.on, #srcInt.on { background: var(--accent); border-color: var(--accent); color: #111; font-weight: 700; }
+  #tBanner:not([hidden]) { display: flex; gap: 10px; align-items: center; padding: 8px 14px; background: #12301f; border-bottom: 1px solid #1f8a52; }
+</style>
+<link rel="stylesheet" href="/css/graphite.css">
+<link rel="stylesheet" href="/css/work-nav.css">
+</head>
+<body>
+<header class="top work-header">
+  <h1>⏱ СУДЬЯ 1 — ВРЕМЯ</h1>
+  <span id="conn" class="conn"></span>
+  <span class="sp"></span>
+  <nav class="work-nav" aria-label="Рабочие страницы"><a class="primary" href="/bracket.html"><b>← Расписание</b></a><a href="/timer.html" aria-current="page">Время</a><a href="/stats.html">Статистика</a><a href="/boxscore.html">Протокол</a></nav>
+</header>
+<div id="tBanner" hidden></div>
+<main>
+  <section class="col">
+    <div class="clocks">
+      <div class="card big" id="gameBox">
+        <div class="lbl">Игровое время</div>
+        <div class="val" id="game">10:00</div>
+        <div class="periodbox">
+          <button id="prevP" title="Предыдущий период">◀</button>
+          <div class="p" id="period">1-я четверть</div>
+          <button id="nextP" title="Следующий период">▶</button>
+        </div>
+        <button class="startbtn go" id="startBtn">СТАРТ</button>
+        <div class="row" id="otRow" style="display:none;justify-content:center;margin-top:8px">
+          <button id="otBtn" class="primary" title="Остановить время и перейти в овертайм">Овертайм (до +2)</button>
+          <button id="regBtn" title="Вернуться в основное время, если овертайм включён по ошибке">← Основное время</button>
+        </div>
+        <details class="clock-tools" id="clockTools"><summary>Коррекция игрового времени</summary><div class="btns">
+          <button data-adj="-1000">−1 с</button>
+          <button data-adj="1000">+1 с</button>
+          <button data-adj="-100">−0.1 с</button>
+          <button data-adj="100">+0.1 с</button>
+        </div>
+        <div class="row set" style="justify-content:center;margin-top:10px">
+          <input id="setGame" placeholder="мм:сс или сс.д" title="Например 4:30, 59.9 или 1:05.3"><button id="setGameBtn">Установить</button>
+          <button id="resetPeriod">Сброс периода</button>
+        </div></details>
+      </div>
+      <div class="card big shot" id="shotBox">
+        <div class="lbl">Время атаки</div>
+        <div class="val" id="shot">24</div>
+        <div class="row" style="justify-content:center;margin:6px 0">
+          <span class="small muted">Источник:</span>
+          <button id="srcTxt" title="Время атаки из внешнего TXT-файла">OCR (TXT)</button>
+          <button id="srcInt" title="Встроенный таймер атаки">Вручную</button>
+        </div>
+        <div id="ocrState" class="ocr"></div>
+        <div id="shotManual">
+        <div class="btns shotbtns" style="grid-template-columns:1fr 1fr">
+          <button id="shotFull">24<small>Z</small></button>
+          <button id="shotShort">14<small>X</small></button>
+        </div>
+        <div class="btns" style="grid-template-columns:1fr 1fr 1fr">
+          <button id="shotToggle">Старт/Стоп</button>
+          <button data-sadj="-1000">−1 с</button>
+          <button data-sadj="1000">+1 с</button>
+        </div>
+        <div class="row" style="justify-content:center;margin-top:10px">
+          <button id="shotOff">Выключить атаку</button>
+        </div>
+        </div>
+      </div>
+    </div>
+    <div class="card match-strip">
+      <div id="modeInfo" class="small muted"></div>
+      <div class="score">
+        <div><div class="nm" id="hName"></div><div class="n" id="hScore">0</div><div class="meta" id="hMeta"></div></div>
+        <div class="muted">:</div>
+        <div><div class="nm" id="aName"></div><div class="n" id="aScore">0</div><div class="meta" id="aMeta"></div></div>
+      </div>
+      <div class="win" id="win"></div>
+      <div class="row arrow" id="arrowRow" style="margin-top:10px">
+        <button data-arrow="home">◀ Владение</button>
+        <button data-arrow="">—</button>
+        <button data-arrow="away">Владение ▶</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+<script src="/js/common.js"></script>
+<script src="/js/shortcuts.js"></script>
+<script>
+const $ = BS.$;
+let S = null, D = null;
+
+BS.connect((st, d) => { S = st; D = d; render(); });
+
+function render() {
+  BS.tournamentBanner(S, D, $("#tBanner"));
+  const m = S.match, tm = S.teams;
+  $("#shotFull").innerHTML = m.shotFull + "<small>Полная атака · " + keyLabel("full") + "</small>";
+  $("#shotShort").innerHTML = m.shotShort + "<small>Короткая атака · " + keyLabel("short") + "</small>";
+  $("#shotShort").style.display = m.mode === "3x3" ? "none" : "";
+  $("#period").textContent = BS.periodLong(S);
+  $("#hName").textContent = tm.home.name; $("#aName").textContent = tm.away.name;
+  $("#hName").style.color = tm.home.color; $("#aName").style.color = tm.away.color;
+  $("#hScore").textContent = D.teams.home.score; $("#aScore").textContent = D.teams.away.score;
+  for (const [t, el] of [["home", "#hMeta"], ["away", "#aMeta"]]) {
+    const T = D.teams[t];
+    $(el).innerHTML = "фолы: " + T.fouls + (T.bonus ? ' <span class="bonus">' + (T.bonusLevel === 2 ? "БОНУС+" : "БОНУС") + "</span>" : "") + " · тайм-ауты: " + T.timeoutsLeft;
+  }
+  $("#arrowRow").style.display = m.mode === "3x3" ? "none" : "";
+  BS.$$("[data-arrow]").forEach((b) => b.classList.toggle("on", b.dataset.arrow === S.clock.arrow && b.dataset.arrow !== ""));
+  let w = "";
+  if (m.mode === "3x3" && D.m3) {
+    const r = D.m3;
+    if (r.winner) {
+      const nm = tm[r.winner].name;
+      w = "🏆 " + nm + (r.reason === "limit" ? " набрали " + r.limit + " — игра окончена"
+        : r.reason === "ot" ? " забили 2 очка в овертайме — игра окончена" : " выиграли по времени");
+    } else if (r.needOT) w = "Ничья — нужен овертайм (кнопка «Овертайм»)";
+  }
+  $("#win").textContent = w;
+  document.body.classList.toggle("m3", m.mode === "3x3");
+  if (m.mode === "3x3") $("#clockTools").open = true;   // коррекция времени в 3×3 всегда на виду
+  $("#otRow").style.display = m.mode === "3x3" ? "" : "none";
+  $("#otBtn").style.display = BS.isOT(S) ? "none" : "";
+  $("#regBtn").style.display = BS.isOT(S) ? "" : "none";
+  $("#modeInfo").innerHTML = m.mode === "3x3"
+    ? `3×3: игра ${m.periodMin} мин, атака ${m.shotFull} с, до ${m.scoreLimit} очков. Овертайм — до 2 очков.`
+    : `5×5: 4 × ${m.periodMin} мин, ОТ ${m.otMin} мин, атака ${m.shotFull}/${m.shotShort} с.`;
+}
+
+function frame() {
+  if (S) {
+    const g = S.clock.game, s = S.clock.shot;
+    const gr = BS.rem(g), sr = BS.shotMs(S);
+    const untimed = BS.periodLenMs(S, S.clock.period) <= 0;
+    const gEl = $("#game");
+    if (untimed && S.match.mode === "3x3" && D && D.m3) {
+      const html = "ОВЕРТАЙМ · ДО +2<small>до " + D.m3.targetScore + "</small>";
+      if (gEl.dataset.ot !== html) { gEl.innerHTML = html; gEl.dataset.ot = html; }
+      gEl.classList.add("ot");
+    } else {
+      gEl.dataset.ot = "";
+      gEl.classList.remove("ot");
+      gEl.textContent = untimed ? "—" : BS.fmtGame(gr);
+    }
+    $("#gameBox").className = "card big " + (g.running ? "run" : "stop");
+    const vis = BS.shotVisible(S);
+    $("#shot").textContent = vis ? BS.shotText(S) : "—";
+    $("#shotBox").className = "card big shot" + (!vis ? " off" : sr <= 0 ? " zero" : "");
+    const ocr = BS.shotOcrState(S), txt = BS.shotIsTxt(S), oe = $("#ocrState");
+    if (oe.textContent !== ocr.text) oe.textContent = ocr.text;
+    oe.className = "ocr " + ocr.cls;
+    $("#shotManual").classList.toggle("dim", txt);   // при OCR ручные кнопки приглушены
+    $("#srcTxt").classList.toggle("on", txt);
+    $("#srcInt").classList.toggle("on", !txt);
+    const b = $("#startBtn");
+    b.className = "startbtn " + (g.running ? "halt" : "go");
+    const caption = (g.running ? "СТОП" : "СТАРТ") + ' <span class="kbd">' + keyLabel('start') + '</span>';
+    if (b.innerHTML !== caption) b.innerHTML = caption;
+  }
+  requestAnimationFrame(frame);
+}
+frame();
+
+function parseTime(s) {
+  s = s.trim().replace(",", ".");
+  if (!s) return null;
+  if (s.includes(":")) { const [mm, ss] = s.split(":"); return Math.round((+mm * 60 + +ss) * 1000); }
+  return Math.round(+s * 1000);
+}
+
+$("#startBtn").onclick = () => BS.clock("toggle");
+$("#shotFull").onclick = () => BS.clock("shotReset", { sec: S.match.shotFull });
+$("#shotShort").onclick = () => BS.clock("shotReset", { sec: S.match.shotShort });
+$("#shotToggle").onclick = () => BS.clock("shotToggle");
+$("#shotOff").onclick = () => BS.clock("shotOff");
+$("#srcTxt").onclick = () => BS.act("shotSource", { source: "txt" }).catch(() => {});
+$("#srcInt").onclick = () => BS.act("shotSource", { source: "internal" }).catch(() => {});
+$("#otBtn").onclick = () => BS.clock("overtime").catch(() => {});
+$("#regBtn").onclick = () => BS.clock("backToRegular").catch(() => {});
+$("#nextP").onclick = () => confirmPeriod("nextPeriod");
+$("#prevP").onclick = () => confirmPeriod("prevPeriod");
+$("#resetPeriod").onclick = () => { if (confirm("Сбросить время периода на начало?")) BS.clock("resetPeriod"); };
+$("#setGameBtn").onclick = () => { const ms = parseTime($("#setGame").value); if (ms != null && !isNaN(ms)) BS.clock("setGame", { ms }); $("#setGame").value = ""; };
+$("#setGame").onkeydown = (e) => { if (e.key === "Enter") $("#setGameBtn").click(); };
+BS.$$("[data-adj]").forEach((b) => (b.onclick = () => BS.clock("adjGame", { ms: +b.dataset.adj })));
+BS.$$("[data-sadj]").forEach((b) => (b.onclick = () => BS.clock("adjShot", { ms: +b.dataset.sadj })));
+BS.$$("[data-arrow]").forEach((b) => (b.onclick = () => BS.clock("arrow", { team: b.dataset.arrow })));
+
+function confirmPeriod(op) {
+  if (S.clock.game.running) { BS.toast("Сначала остановите время"); return; }
+  BS.clock(op);
+}
+
+const keyLabel = Shortcuts.mount("timer", {
+  start: ["Старт / стоп игрового времени", "Space", () => $("#startBtn").click()],
+  full: ["Сброс на полную атаку", "KeyZ", () => { if (!BS.shotIsTxt(S)) $("#shotFull").click(); }],
+  short: ["Сброс на короткую атаку", "KeyX", () => { if (S.match.mode !== "3x3" && !BS.shotIsTxt(S)) $("#shotShort").click(); }],
+  shot: ["Старт / стоп атаки", "KeyS", () => { if (!BS.shotIsTxt(S)) $("#shotToggle").click(); }],
+  off: ["Выключить атаку", "KeyC", () => { if (!BS.shotIsTxt(S)) $("#shotOff").click(); }],
+  source: ["Источник атаки: OCR / вручную", "KeyO", () => BS.act("shotSource", { source: BS.shotIsTxt(S) ? "internal" : "txt" }).catch(() => {})],
+  overtime: ["Овертайм 3×3 / основное время", "", () => { if (S.match.mode === "3x3") (BS.isOT(S) ? $("#regBtn") : $("#otBtn")).click(); }],
+  up: ["Игровое время +1 с", "ArrowUp", () => BS.clock("adjGame", { ms: 1000 })],
+  down: ["Игровое время −1 с", "ArrowDown", () => BS.clock("adjGame", { ms: -1000 })],
+  tenthUp: ["Игровое время +0,1 с", "Shift+ArrowUp", () => BS.clock("adjGame", { ms: 100 })],
+  tenthDown: ["Игровое время −0,1 с", "Shift+ArrowDown", () => BS.clock("adjGame", { ms: -100 })],
+  shotDown: ["Атака −1 с", "BracketLeft", () => { if (!BS.shotIsTxt(S)) BS.clock("adjShot", { ms: -1000 }); }],
+  shotUp: ["Атака +1 с", "BracketRight", () => { if (!BS.shotIsTxt(S)) BS.clock("adjShot", { ms: 1000 }); }],
+  next: ["Следующий период", "PageUp", () => confirmPeriod("nextPeriod")],
+  prev: ["Предыдущий период", "PageDown", () => confirmPeriod("prevPeriod")],
+  home: ["Владение хозяев (5×5)", "ArrowLeft", () => { if (S.match.mode !== "3x3") BS.clock("arrow", { team: "home" }); }],
+  away: ["Владение гостей (5×5)", "ArrowRight", () => { if (S.match.mode !== "3x3") BS.clock("arrow", { team: "away" }); }]
+}, { ready: () => S, onChange: () => S && render() });
+</script>
+</body>
+</html>

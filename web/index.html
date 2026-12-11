@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Баскетбольное табло</title>
+<link rel="stylesheet" href="/css/control.css">
+<link rel="stylesheet" href="/css/graphite.css">
+<link rel="stylesheet" href="/css/hub.css">
+</head>
+<body>
+<main class="hub">
+  <header class="hub-head">
+    <div><p class="hub-kicker">3×3 / 5×5</p><h1>Баскетбольное табло</h1><p class="muted">Рабочие ссылки для судей, титровальщика и экранов.</p></div>
+    <span id="conn" class="conn" aria-live="polite"></span>
+  </header>
+  <section class="hub-section" aria-labelledby="management">
+    <h2 id="management">Управление</h2>
+    <div class="hub-grid">
+      <a class="hub-tile hub-primary" href="/bracket.html"><span class="hub-tag">Судьи и организаторы</span><strong>Расписание, сетка и команды</strong><span>Выберите игру по корту и откройте «Время» или «Статистику». Здесь же автоматическая сетка и составы команд.</span></a>
+      <a class="hub-tile" href="/graphics.html"><span class="hub-tag">ТВ-графика</span><strong>Титровальщик</strong><span>Пульт эфира: «Суперкубок» и «Курчатов Баскет».</span></a>
+      <a class="hub-tile" href="/boxscore.html"><span class="hub-tag">Документы</span><strong>Протокол матча</strong><span>Статистика, печать в PDF и выгрузка CSV для Excel.</span></a>
+    </div>
+  </section>
+  <section class="hub-section" aria-labelledby="outputs">
+    <h2 id="outputs">Экраны и трансляция</h2>
+    <div class="hub-grid">
+      <a class="hub-tile" href="/tablo.html" target="_blank" rel="noopener"><span class="hub-tag">1408×512</span><strong>Основное LED-табло</strong><span>Счёт, игровое время и время атаки на экране в зале.</span></a>
+      <a class="hub-tile" href="/tablo-hd.html" target="_blank" rel="noopener"><span class="hub-tag">1920×1080</span><strong>Табло 16:9 для других кортов</strong><span>Счёт, время, время атаки и фолы на обычном экране, без боковой ленты.</span></a>
+      <a class="hub-tile" href="/tablo-side.html" target="_blank" rel="noopener"><span class="hub-tag">1280×256</span><strong>Боковая LED-лента</strong><span>Очки игроков, фолы и замены.</span></a>
+      <a class="hub-tile" href="/gt-overlay.html" target="_blank" rel="noopener"><span class="hub-tag">1920×1080 / 4K</span><strong>Вывод титров OBS / vMix</strong><span>Прозрачный источник для трансляции.</span></a>
+    </div>
+  </section>
+  <section class="hub-network" aria-labelledby="network-title">
+    <div class="hub-net-head">
+      <h2 id="network-title">Адреса для других ноутбуков <span>(в той же сети)</span></h2>
+      <label id="ip-picker" hidden>IP сервера <select id="server-ip" aria-label="IP сервера"></select></label>
+    </div>
+    <p id="lan-note" class="muted" role="status">Определяю сетевой адрес…</p>
+    <ul class="lan-links" id="lan-links" aria-label="Рабочие сетевые адреса"></ul>
+    <span id="copy-feedback" class="visually-hidden" role="status"></span>
+  </section>
+  <details class="hub-reserve">
+    <summary>Резерв и устаревшие страницы</summary>
+    <ul>
+      <li><a href="/setup.html">Подготовка — резерв</a></li>
+      <li><a href="/timer.html">Время — прямой вход</a></li>
+      <li><a href="/stats.html">Статистика — прямой вход</a></li>
+      <li><a href="/led.html">Старое LED-табло</a></li>
+      <li><a href="/led-side.html">Старая LED-лента</a></li>
+      <li><a href="/overlay.html">Старый вывод титров</a></li>
+      <li><a href="/gtzip.html">Вывод GTZIP</a></li>
+    </ul>
+  </details>
+</main>
+<script src="/js/common.js"></script>
+<script src="/js/hub.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+/* Плашки «Курчатов Баскет». Каждая плашка — артборд макета шириной 1920 px; на холсте 3840×2160 она масштабируется
+   на --kbk (по умолчанию 1 = половина ширины экрана, настраивается в пульте «Масштаб плашек»). */
+#sc .scp.kbp { width: 1920px; color: #fff; text-transform: uppercase; font-family: 'Adderley', 'SC Num', 'Bahnschrift', 'DIN Condensed', 'Arial Narrow', Arial, sans-serif; font-weight: 700; transform: scale(var(--kbk, 1)); }
+#sc .kbp b, #sc .kbp em, #sc .kbp strong, #sc .kbp i { font-style: normal; font-weight: 700; }
+#sc .kbp .fit { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#sc .kbp .kl { position: absolute; background: url(/assets/kb/logo.png) center / contain no-repeat; }
+#sc .kbp [class] { box-sizing: border-box; }
+
+/* ---- 1. Счёт (табло матча), 1920×600, внизу слева; компактный эфирный масштаб ---- */
+#kb-bug { left: 60px; bottom: 60px; height: 600px; transform-origin: 0 100%; }
+#sc #kb-bug.scp { transform: scale(calc(var(--kbk, 1) * .58)); }
+#kb-bug .tile { position: absolute; left: 12px; top: 8px; width: 574px; height: 582px; overflow: hidden;
+  background: url(/assets/kb/deco_score.png) 0 0 no-repeat, linear-gradient(#0040f0, #0034c8 45%, #00135d); }
+/* логотип по центру плиты (574×582); по 6 px с боков срезано: в исходнике штрихи обрезаны краем файла */
+#kb-bug .tile .kl { left: 112px; top: 44px; width: 351px; height: 494px; clip-path: inset(0 6px 0 6px); }
+#kb-bug .rw { position: absolute; left: 598px; width: 1307px; height: 208px; overflow: hidden; }
+#kb-bug .rw.a { top: 161px; background: linear-gradient(#003add, #002bac); }
+#kb-bug .rw.b { top: 376px; background: linear-gradient(#002aa6, #00135f); }
+#kb-bug .rw .cc { position: absolute; left: 0; top: 0; bottom: 0; width: 88px; clip-path: polygon(0 0, 100% 0, 40% 100%, 0 100%); }
+#kb-bug .rw .nn { position: absolute; left: 125px; top: 0; width: 730px; line-height: 208px; font-size: 76px; }
+/* Центры счёта и фолов по PNG-макету: x≈1614 и x≈1815. Меньшая цифра фолов — в отдельной рамке. */
+#kb-bug .rw .sc { position: absolute; left: 896px; width: 240px; top: 0; bottom: 0; text-align: center; line-height: 208px; font-size: 130px; background: rgba(0, 10, 52, .23); }
+#kb-bug .rw .fl { position: absolute; left: 1152px; width: 130px; top: 41px; height: 126px; text-align: center; line-height: 118px; font-size: 86px; background: rgba(0, 12, 68, .64); border: 4px solid rgba(255, 255, 255, .75); }
+#kb-bug .tm { position: absolute; left: 598px; top: 12px; width: 1307px; height: 133px; background: linear-gradient(#0040f0, #003ce1); }
+#kb-bug .tm b { position: absolute; left: 125px; line-height: 133px; font-size: 112px; }
+#kb-bug .tm small { position: absolute; left: 600px; right: 245px; line-height: 133px; font-size: 42px; text-align: center; }
+#kb-bug .tm em { position: absolute; right: 40px; top: 24px; min-width: 120px; height: 86px; padding: 0 22px; background: #001b77; text-align: center; line-height: 86px; font-size: 76px; }
+
+/* ---- 2. Результаты сыгранных матчей, 1920×750 ---- */
+#kb-schedule { left: 50%; margin-left: -960px; bottom: 60px; height: 750px; transform-origin: 50% 100%; }
+#kb-schedule .hd { position: absolute; left: 14px; top: 8px; width: 1891px; height: 143px; overflow: hidden;
+  background: url(/assets/kb/deco_results.png) 0 0 no-repeat, linear-gradient(#0040ef, #003bde); }
+#kb-schedule .hd .kl { left: 71px; top: 20px; width: 68px; height: 95px; }
+#kb-schedule .hd b { position: absolute; left: 186px; right: 795px; line-height: 143px; font-size: 76px; }
+/* Справа чистый фон: левая граница маски заканчивается до начала подписи. */
+#kb-schedule .hd::before { content: ''; position: absolute; inset: 0 0 0 auto; width: 790px; background: linear-gradient(#0040ef, #003bde); -webkit-mask: linear-gradient(90deg, transparent, #000 80px); mask: linear-gradient(90deg, transparent, #000 80px); }
+#kb-schedule .hd em { position: absolute; right: 44px; left: 1181px; top: 0; line-height: 143px; font-size: 40px; letter-spacing: .04em; text-align: right; }
+#kb-schedule .bd { position: absolute; left: 14px; top: 161px; width: 1891px; }
+#kb-schedule .rw { position: relative; height: 145px; }
+#kb-schedule .rw.r0 { background: linear-gradient(#0059ef, #0051dd); }
+#kb-schedule .rw.r1 { background: linear-gradient(#0032c0, #0028a0); }
+#kb-schedule .rw.r2 { background: linear-gradient(#0046bd, #003c97); }
+#kb-schedule .rw.r3 { background: linear-gradient(#001b78, #000d4a); }
+#kb-schedule .rw .l { position: absolute; left: 130px; width: 520px; text-align: right; line-height: 145px; font-size: 62px; }
+#kb-schedule .rw .r2 { position: absolute; left: 1236px; width: 520px; line-height: 145px; font-size: 62px; }
+#kb-schedule .rw .m { position: absolute; left: 790px; width: 310px; top: 0; height: 145px; display: flex; align-items: center; justify-content: center; gap: 36px; }
+#kb-schedule .rw .m b { font-size: 76px; }
+#kb-schedule .rw .m.with-meta { padding-bottom: 27px; }
+#kb-schedule .rw .m small { position: absolute; bottom: 8px; font-size: 29px; white-space: nowrap; }
+#kb-schedule .rw .m s { width: 123px; height: 12px; background: #fff; }
+
+/* ---- 3. Превью матча / итоговый счёт, 1920×500 ---- */
+#kb-result { left: 50%; margin-left: -960px; bottom: 60px; height: 500px; transform-origin: 50% 100%; }
+#kb-result .lb { position: absolute; left: 7px; top: 4px; width: 1906px; height: 66px; background: linear-gradient(#0040ef, #003ce1); text-align: center; }
+#kb-result .lb b { line-height: 66px; font-size: 56px; }
+#kb-result .wg { position: absolute; top: 74px; height: 278px; width: 763px; overflow: hidden; }
+#kb-result .wg.L { left: 7px; background: url(/assets/kb/deco_prevL.png) 0 0 no-repeat, linear-gradient(#003bdf, #001053); }
+#kb-result .wg.R { left: 1150px; background: url(/assets/kb/deco_prevR.png) 0 0 no-repeat, linear-gradient(#003bdf, #001053); }
+#kb-result .wg b { position: absolute; top: 0; width: 520px; line-height: 278px; font-size: 76px; text-align: center; }
+#kb-result .wg.L b { left: 60px; } #kb-result .wg.R b { left: 180px; }
+#kb-result .wg strong { position: absolute; top: 0; line-height: 278px; font-size: 130px; }
+#kb-result .wg.L strong { right: 40px; } #kb-result .wg.R strong { left: 40px; }
+#kb-result .cn { position: absolute; left: 770px; top: 74px; width: 380px; height: 278px; border-left: 12px solid #fff; border-right: 12px solid #fff;
+  background: linear-gradient(#003bdf, #001053); }
+#kb-result .cn .kl { left: 112px; top: 62px; width: 123px; height: 173px; }
+#kb-result .wh { position: absolute; left: 7px; top: 366px; width: 1906px; height: 111px; background: #fff; color: #000; }
+#kb-result .wh .ct { position: absolute; top: 0; width: 500px; line-height: 111px; font-size: 64px; text-align: center; }
+#kb-result .wh .ct.L { left: 160px; } #kb-result .wh .ct.R { left: 1246px; }
+#kb-result .wh .sg { position: absolute; left: 770px; width: 380px; line-height: 111px; text-align: center; font-size: 44px; }
+
+/* ---- 4. Судейская бригада, 1920×400, внизу слева ---- */
+#kb-judges { left: 60px; bottom: 60px; height: 400px; transform-origin: 0 100%; }
+#kb-judges .hd { position: absolute; left: 10px; top: 10px; width: 1894px; height: 141px; background: url(/assets/kb/deco_judges.png) 0 0 no-repeat, linear-gradient(#0040f0, #0039d9); }
+#kb-judges .hd .kl { left: 90px; top: 19px; width: 70px; height: 99px; }
+#kb-judges .hd b { position: absolute; left: 247px; right: 200px; line-height: 141px; font-size: 76px; }
+#kb-judges .bd { position: absolute; left: 10px; top: 157px; width: 1894px; height: 222px; background: linear-gradient(#0035c1, #00228d); }
+#kb-judges .rw { position: relative; height: 111px; }
+#kb-judges .rw + .rw { border-top: 2px solid rgba(255, 255, 255, .18); }
+#kb-judges .rw .l { position: absolute; left: 239px; width: 900px; line-height: 111px; font-size: 62px; }
+#kb-judges .rw .r2 { position: absolute; left: 1207px; width: 600px; line-height: 111px; font-size: 62px; }
+
+/* ---- 5. Составы команд, 1920×535, по центру ---- */
+#kb-rosters2 { left: 50%; margin-left: -960px; bottom: 60px; height: 535px; transform-origin: 50% 100%; }
+#kb-rosters2 .pill { position: absolute; left: 556px; top: 0; width: 808px; height: 47px; background: linear-gradient(#0040f0, #0034c8); text-align: center; }
+#kb-rosters2 .pill b { line-height: 47px; font-size: 36px; }
+#kb-rosters2 .ban { position: absolute; left: 18px; top: 52px; width: 1884px; height: 104px; background: url(/assets/kb/deco_rosters.png) 0 0 no-repeat, #0040f0; }
+#kb-rosters2 .lg { position: absolute; left: 0; top: 0; width: 1920px; height: 0; }
+#kb-rosters2 .lg .kl { left: 922px; top: 60px; width: 76px; height: 86px; }
+#kb-rosters2 .hf { position: absolute; top: 164px; width: 940px; }
+#kb-rosters2 .hf.L { left: 18px; } #kb-rosters2 .hf.R { left: 962px; }
+#kb-rosters2 .ch { height: 64px; background: linear-gradient(#fafafa, #eaeaea); color: #000; text-align: center; }
+#kb-rosters2 .ch b { line-height: 64px; font-size: 48px; padding: 0 20px; }
+#kb-rosters2 .pl { height: 72px; position: relative; margin-top: 0; }
+#kb-rosters2 .pl.r0 { background: linear-gradient(#0057ee, #0051e0); } #kb-rosters2 .pl.r1 { background: linear-gradient(#0032c2, #002aa8); }
+#kb-rosters2 .pl.r2 { background: linear-gradient(#004ac4, #0041a8); } #kb-rosters2 .pl.r3 { background: linear-gradient(#002089, #001666); }
+#kb-rosters2 .pl i { position: absolute; left: 152px; width: 70px; text-align: center; line-height: 72px; font-size: 46px; }
+#kb-rosters2 .pl span { position: absolute; left: 238px; width: 620px; line-height: 72px; font-size: 46px; }
+
+/* ---- 6. Комментаторы / персона, 1920×226, внизу слева ---- */
+#kb-persona { left: 60px; bottom: 60px; height: 226px; transform-origin: 0 100%; }
+#kb-persona .ic { position: absolute; left: 11px; top: 3px; width: 269px; height: 219px; background: linear-gradient(#0066ff, #0046bd); }
+#kb-persona .ic .mic { position: absolute; left: 71px; top: 28px; width: 127px; height: 164px; background: url(/assets/kb/mic.png) center / contain no-repeat; }
+#kb-persona .pn { position: absolute; left: 280px; top: 3px; width: 1630px; height: 219px; background: url(/assets/kb/deco_persona.png) 0 0 no-repeat, linear-gradient(#0040f0, #0034c8 55%, #002089); }
+#kb-persona .pn b { position: absolute; left: 53px; right: 200px; top: 10px; line-height: 104px; font-size: 88px; }
+#kb-persona .rl { position: absolute; left: 332px; top: 133px; width: 900px; }
+#kb-persona .rl span { line-height: 50px; font-size: 50px; }

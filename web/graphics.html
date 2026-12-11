@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Титровальщик · GTZIP</title>
+<link rel="stylesheet" href="/css/control.css">
+<style>
+  .desk { max-width: 1480px; margin: auto; padding: 16px; display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr); align-items: start; gap: 16px; }
+  .preview { position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden;
+    background: repeating-conic-gradient(#29303c 0 25%, #232a35 0 50%) 0 / 24px 24px; }
+  .preview iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .preview p { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; pointer-events: none; }
+  .preview p[hidden] { display: none; }
+  .card h2 { margin: 0; font-size: 18px; }
+  .panel-head { justify-content: space-between; }
+  .plate { padding: 10px; border: 1px solid var(--line, #364152); border-radius: 8px; background: var(--panel2); }
+  .plate.live { border-color: var(--ok); }
+  .plate strong { overflow-wrap: anywhere; }
+  .plate button[data-toggle] { margin-left: auto; }
+  .plate .delete { color: var(--muted); }
+  .plate .state { color: var(--ok); font-weight: 700; }
+  .plate a { color: var(--text); }
+  #status:empty { display: none; }
+  .live-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+  #scDesk details { border: 1px solid var(--line, #364152); border-radius: 8px; padding: 8px 12px; }
+  #scDesk summary { cursor: pointer; font-weight: 700; }
+  #scDesk .grp { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin-top: 10px; }
+  #scDesk .sf { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  #scDesk .sf.wide, #scDesk .rows, #scDesk .grp > .row, #scDesk .grp > .small { grid-column: 1 / -1; }
+  #scDesk .sf input, #scDesk .sf select, #scDesk .sf textarea { padding: 8px; font-size: 14px; }
+  #scDesk .srow { display: flex; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; align-items: center; }
+  #scDesk .srow input { padding: 6px; flex: 1 1 140px; min-width: 0; }
+  #scDesk .chk { font-size: 12px; color: var(--muted); display: flex; gap: 4px; align-items: center; }
+  .seg { display: inline-flex; gap: 0; margin-left: 14px; }
+  .seg button { border-radius: 0; padding: 6px 14px; }
+  .seg button:first-child { border-radius: 8px 0 0 8px; } .seg button:last-child { border-radius: 0 8px 8px 0; }
+  #scDesk .gboxes { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+  #scDesk .gbox { display: flex; flex-direction: column; gap: 6px; }
+  #scDesk .grp > .gbox { grid-column: auto; }
+  #off.primary { box-shadow: 0 0 0 2px var(--ok); }
+  #legacy summary { cursor: pointer; }
+  .preview { max-height: 46vh; }
+  @media (max-width: 850px) { .desk { grid-template-columns: 1fr; } }
+  .gm-badge { padding: 4px 10px; border-radius: 6px; background: #e8b25c; color: #141414; font-weight: 700; font-size: 13px; }
+  .gm-badge[hidden], #gmLive[hidden] { display: none; }
+</style>
+<link rel="stylesheet" href="/css/graphite.css">
+<link rel="stylesheet" href="/css/work-nav.css">
+</head>
+<body>
+<header class="top work-header">
+  <h1>Титровальщик</h1>
+  <span id="conn" class="conn"></span>
+  <div class="seg" id="edSwitch" role="group" aria-label="Комплект плашек"><button data-ed="supercup">Суперкубок</button><button data-ed="kurchatov">Курчатов Баскет</button></div>
+  <span class="sp"></span>
+</header>
+<main class="desk">
+  <section class="card" id="gfxMatch" style="grid-column:1/-1">
+    <div class="row">
+      <h2 style="margin:0">Игра для титров</h2>
+      <label class="small muted" for="gmCourt">Корт</label><select id="gmCourt"><option value="">Все</option></select>
+      <select id="gmMatch" aria-label="Игра для титров" style="min-width:380px;max-width:100%"></select>
+      <span id="gmBadge" class="gm-badge" hidden>Выбран матч из расписания · Табло судей не затронуто</span>
+      <button id="gmLive" hidden>Вернуть на Live</button>
+    </div>
+    <p class="small muted" style="margin:6px 0 0">Превью, составы и итог берут выбранную игру. <b>Табло матча всегда берёт живой счёт с корта.</b></p>
+  </section>
+  <section class="card col">
+    <div class="row panel-head"><h2>Эфир</h2><button id="off" disabled>Снять всё <span class="kbd" id="off-key"></span></button></div>
+    <div class="preview">
+      <iframe src="/gt-overlay.html" title="Предпросмотр эфира"></iframe>
+      <p id="blank" class="muted">Эфир пуст</p>
+    </div>
+    <span id="current" class="small muted"></span>
+  </section>
+  <section class="card col" id="scTop"></section>
+  <section class="card col" id="scDesk" style="grid-column:1/-1"></section>
+  <details class="card col" id="legacy" style="grid-column:1/-1">
+    <summary><strong>Устаревшие GTZIP-плашки</strong> <span class="small muted">(старый формат, для старых шаблонов)</span></summary>
+    <div class="row" style="margin-top:10px">
+      <label for="gtPlayer">Выбранный игрок</label>
+      <select id="gtPlayer" disabled><option>Загрузка состава…</option></select>
+      <span class="small muted">Общий для всех плашек GTZIP</span>
+    </div>
+    <div class="row panel-head" style="margin-top:10px">
+      <h2>Плашки GTZIP</h2>
+      <button id="add">Добавить GTZIP</button>
+      <input id="file" type="file" accept=".gtzip" hidden>
+    </div>
+    <div id="status" class="small" role="status"></div>
+    <div id="library" class="col"><span class="muted">Загрузка…</span></div>
+  </details>
+</main>
+<script src="/js/common.js"></script>
+<script src="/js/gt-stage.js"></script>
+<script src="/js/shortcuts.js"></script>
+<script src="/js/gt-player.js"></script>
+<script src="/js/gt-desk.js"></script>
+<script src="/js/gt-match.js"></script>
+<script src="/js/sc-desk.js"></script>
+<script src="/js/sc-desk-b.js"></script>
+<script src="/js/sc-desk-c.js"></script>
+<script src="/js/sc-desk-d.js"></script>
+</body>
+</html>

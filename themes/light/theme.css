@@ -1,0 +1,20 @@
+/* Пример светлой темы для трансляций. */
+:root {
+  --font: "Segoe UI", "Inter", Arial, sans-serif;
+  --plate-bg: #ffffff;
+  --plate-bg2: #eef1f6;
+  --plate-fg: #0d1320;
+  --plate-muted: #5d6679;
+  --accent: #e3262e;
+  --clock-bg: #0d1320;
+  --clock-fg: #ffffff;
+  --shot-bg: #e3262e;
+  --shot-fg: #ffffff;
+  --radius: 4px;
+
+  --led-bg: #000;
+  --led-panel: #111827;
+  --led-accent: #e3262e;
+}
+.bug .bt .tn, .card .name, .lineup .pc .last { font-weight: 800; }
+.bug .pop .pnm { color: #0d1320; }

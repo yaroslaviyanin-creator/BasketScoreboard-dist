@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>ЛЭД-табло</title>
+<link rel="stylesheet" href="/css/led-base.css">
+<link rel="stylesheet" id="theme-css" href="/themes/default/theme.css">
+</head>
+<body class="ledpage">
+<div id="stage" class="led">
+  <section class="team home" data-t="home">
+    <div class="tname"><img class="logo" alt=""><span class="nm"></span></div>
+    <div class="score"><span class="v">0</span></div>
+    <div class="meta"><div class="fouls"><span class="lbl">ФОЛЫ</span><span class="fv">0</span></div><div class="tos"><span class="lbl">Т/А</span><span class="dots"></span></div></div>
+    <div class="players"></div>
+  </section>
+  <section class="mid">
+    <div class="period"></div>
+    <div class="clock">10:00</div>
+    <div class="shotwrap"><div class="shot">24</div></div>
+    <div class="arrow"><span class="al">◀</span><span class="ar">▶</span></div>
+  </section>
+  <section class="team away" data-t="away">
+    <div class="tname"><img class="logo" alt=""><span class="nm"></span></div>
+    <div class="score"><span class="v">0</span></div>
+    <div class="meta"><div class="fouls"><span class="lbl">ФОЛЫ</span><span class="fv">0</span></div><div class="tos"><span class="lbl">Т/А</span><span class="dots"></span></div></div>
+    <div class="players"></div>
+  </section>
+  <div id="fx"></div>
+</div>
+<div id="hint">Двойной клик — во весь экран (F11). Размер: <span id="sz"></span></div>
+<script src="/js/common.js"></script>
+<script>
+const $ = BS.$;
+const stage = $("#stage");
+const qs = new URLSearchParams(location.search);
+let W = 0, H = 0, fitFn = null;
+
+function layoutFor(w, h) {
+  const r = w / h;
+  if (r >= 3.2) return "strip";
+  if (r >= 1.25) return "wide";
+  if (r >= 0.8) return "square";
+  return "vertical";
+}
+
+function applySize(st) {
+  const w = +(qs.get("w") || st.settings.led.w || 1920), h = +(qs.get("h") || st.settings.led.h || 1080);
+  if (w === W && h === H) return;
+  W = w; H = h;
+  const lay = qs.get("layout") || layoutFor(w, h);
+  stage.className = "led L-" + lay;
+  const u = lay === "wide" ? Math.min(w / 177.8, h / 100) : lay === "strip" ? h / 100 : lay === "square" ? Math.min(w, h) / 100 : Math.min(w / 100, h / 177.8);
+  stage.style.setProperty("--u", u + "px");
+  stage.style.width = w + "px"; stage.style.height = h + "px";
+  $("#sz").textContent = w + "×" + h + " (" + ({ wide: "широкий", strip: "лента", square: "квадрат", vertical: "вертикальный" })[lay] + ")";
+  if (fitFn) window.removeEventListener("resize", fitFn);
+  fitFn = BS.fitStage(stage, w, h);
+}
+
+const lastScore = { home: null, away: null };
+const watch = BS.eventWatcher();
+
+BS.connect((st, D) => {
+  applySize(st);
+  stage.classList.toggle("m3x3", st.match.mode === "3x3");
+  stage.classList.toggle("noplayers", !st.settings.led.showPlayers);
+  // 3×3: широкий макет без списков игроков (экран с пропорцией ≥ 2:1 или выключена галочка «игроки»)
+  stage.classList.toggle("m3wide", st.match.mode === "3x3" && stage.classList.contains("L-wide") && (W / H >= 2 || !st.settings.led.showPlayers));
+  for (const t of ["home", "away"]) {
+    const tm = st.teams[t], T = D.teams[t];
+    const box = stage.querySelector(".team." + t);
+    box.style.setProperty("--c", tm.color);
+    box.style.setProperty("--c2", tm.color2 || "#fff");
+    const lg = box.querySelector(".logo");
+    if (tm.logo) { if (lg.getAttribute("src") !== tm.logo) lg.src = tm.logo; lg.style.display = ""; } else lg.style.display = "none";
+    box.querySelector(".nm").textContent = tm.short || tm.name;
+    const v = box.querySelector(".score .v");
+    if (lastScore[t] !== null && lastScore[t] !== T.score) { v.classList.remove("bump"); void v.offsetWidth; v.classList.add("bump"); }
+    lastScore[t] = T.score;
+    v.textContent = T.score;
+    box.querySelector(".fv").textContent = T.fouls;
+    const fo = box.querySelector(".fouls");
+    fo.classList.toggle("bonus", T.bonus);
+    fo.classList.toggle("b1", T.bonusLevel === 1 && st.match.mode === "3x3");   // 7–9 фолов
+    fo.classList.toggle("b2", T.bonusLevel === 2);                              // 10+ фолов
+    const total = st.match.mode === "3x3" ? 1 : st.clock.period <= 2 ? 2 : st.clock.period <= 4 ? 3 : 1;
+    box.querySelector(".dots").innerHTML = Array.from({ length: total }, (_, i) => `<i class="${i < T.timeoutsLeft ? "on" : ""}"></i>`).join("");
+    // игроки: на площадке, если отмечены, иначе весь состав
+    const all = (tm.players || []).slice().sort((a, b) => (parseInt(a.num) || 999) - (parseInt(b.num) || 999));
+    const court = all.filter((p) => T.players[p.id] && T.players[p.id].onCourt);
+    const list = (court.length ? court : all).slice(0, 12);
+    const maxF = st.match.mode === "3x3" ? 0 : 5;
+    box.querySelector(".players").innerHTML = list.map((p) => {
+      const L = T.players[p.id] || BS.emptyLine();
+      return `<div class="pl ${L.fouledOut ? "out" : ""}"><span class="n">${BS.esc(p.num)}</span><span class="nm">${BS.esc(p.last || p.first || "")}</span><span class="pts">${L.pts}</span><span class="pf ${L.pf >= 4 ? "hi" : ""}">${maxF ? "●".repeat(Math.min(L.pf, 5)) : L.pf}</span></div>`;
+    }).join("");
+  }
+  const pr = BS.periodShort(st);
+  $(".period").textContent = st.match.mode === "3x3" ? (BS.isOT(st) ? "ОВЕРТАЙМ · ДО +2" : "ДО " + st.match.scoreLimit) : (BS.isOT(st) ? pr : pr + " ЧЕТВЕРТЬ");
+  $(".arrow").className = "arrow " + (st.clock.arrow || "none");
+  watch(st, (ev) => onEvent(st, BS.derive(st), ev));
+});
+
+function onEvent(st, D, ev) {
+  if (!st.settings.led.anim) return;
+  if (ev.kind === "shot" && ev.made) {
+    const p = ev.player ? BS.player(st, ev.team, ev.player) : null;
+    const fx = document.createElement("div");
+    fx.className = "fx score " + ev.team + " p" + ev.pts;
+    fx.style.setProperty("--c", st.teams[ev.team].color);
+    fx.innerHTML = `<div class="plus">+${ev.pts}</div>${p ? `<div class="who"><b>${BS.esc(p.num)}</b> ${BS.esc(BS.pname(p))}</div>` : ""}`;
+    $("#fx").appendChild(fx);
+    setTimeout(() => fx.remove(), 2600);
+  } else if (ev.kind === "timeout") {
+    const fx = document.createElement("div");
+    fx.className = "fx banner";
+    fx.style.setProperty("--c", st.teams[ev.team].color);
+    fx.innerHTML = `<div class="k">ТАЙМ-АУТ</div><div class="t">${BS.esc(st.teams[ev.team].name)}</div>`;
+    $("#fx").appendChild(fx);
+    setTimeout(() => fx.remove(), 4000);
+  }
+}
+
+(function loop() {
+  const st = BS.state;
+  if (st) {
+    const untimed = BS.periodLenMs(st, st.clock.period) <= 0;
+    const gr = BS.rem(st.clock.game);
+    const c = $(".clock");
+    // овертайм 3×3 идёт без часов — вместо них целевой счёт
+    c.textContent = untimed ? (st.match.mode === "3x3" && BS.derived && BS.derived.m3 ? "ДО " + BS.derived.m3.targetScore : "") : BS.fmtGame(gr);
+    c.classList.toggle("last", !untimed && gr < 60000);
+    c.classList.toggle("stopped", !st.clock.game.running);
+    const vis = st.settings.led.showShot !== false && BS.shotVisible(st);
+    const sr = BS.shotMs(st);   // OCR (TXT) или встроенный таймер
+    const sh = $(".shot");
+    sh.textContent = vis ? BS.shotText(st) : "";
+    $(".shotwrap").classList.toggle("off", !vis);
+    sh.classList.toggle("zero", vis && sr <= 0);
+    sh.classList.toggle("low", vis && sr > 0 && sr < 5000);
+  }
+  requestAnimationFrame(loop);
+})();
+
+document.addEventListener("dblclick", () => {
+  if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
+});
+let hintT;
+document.addEventListener("mousemove", () => { document.body.classList.add("showhint"); clearTimeout(hintT); hintT = setTimeout(() => document.body.classList.remove("showhint"), 2000); });
+</script>
+</body>
+</html>

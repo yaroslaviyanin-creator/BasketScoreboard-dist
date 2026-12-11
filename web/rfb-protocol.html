@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Печатный бланк РФБ · 5×5</title>
+<style>
+  body { margin: 16px; font: 14px Arial, sans-serif; color: #172234; background: #eef1f5; }
+  .controls { max-width: 794px; margin: 0 auto 12px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  button { padding: 8px 14px; font: inherit; }
+  #notice:empty { display: none; }
+  #sheet { display: block; width: 100%; max-width: 794px; margin: auto; background: white; }
+  #sheet[hidden] { display: none; }
+  #entries { fill: #141414; font: 12px Arial, sans-serif; }
+  @page { size: A4 portrait; margin: 0; }
+  @media print {
+    body { margin: 0; background: #fff; }
+    .controls { display: none; }
+    #sheet { width: 210mm; height: 297mm; max-width: none; }
+  }
+</style>
+</head>
+<body>
+<div class="controls">
+  <a href="/boxscore.html">Статистика матча</a>
+  <a href="/setup.html#rfbDetails">Реквизиты</a>
+  <button id="print" disabled>Печать / PDF</button>
+  <span id="conn"></span>
+  <span id="notice" role="status"></span>
+</div>
+<svg id="sheet" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 794 1123" role="img" aria-label="Протокол РФБ 5 на 5" hidden>
+  <image id="blank" href="/assets/rfb-5x5.svg" width="794" height="1123" preserveAspectRatio="none"/>
+  <g id="entries"></g>
+</svg>
+<script src="/js/common.js"></script>
+<script src="/js/rfb-protocol.js"></script>
+</body>
+</html>

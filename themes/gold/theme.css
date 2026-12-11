@@ -1,0 +1,25 @@
+/* Пример праздничной темы: тёмно-синий + золото, скруглённые углы. */
+:root {
+  --font: "Bahnschrift", "DIN Condensed", "Roboto Condensed", "Arial Narrow", Arial, sans-serif;
+  --plate-bg: linear-gradient(180deg, #13214a, #0b1430);
+  --plate-bg2: #1c2d61;
+  --plate-fg: #ffffff;
+  --plate-muted: #b9c3e0;
+  --accent: #f2c14e;
+  --clock-bg: #f2c14e;
+  --clock-fg: #0b1430;
+  --shot-bg: #ffffff;
+  --shot-fg: #0b1430;
+  --radius: 14px;
+
+  --led-bg: #050b1f;
+  --led-panel: #0f1a3d;
+  --led-muted: #9fb0dd;
+  --led-clock: #f2c14e;
+  --led-shot: #ffffff;
+  --led-accent: #f2c14e;
+}
+.bug .bclock .per { color: #0b1430; opacity: .7; }
+.bug .bt .sc { background: rgba(255,255,255,.08); }
+.full { border: 2px solid #f2c14e55; }
+.led .team { border-top-color: #f2c14e; box-shadow: inset 0 calc(var(--u) * -1) 0 var(--c); }

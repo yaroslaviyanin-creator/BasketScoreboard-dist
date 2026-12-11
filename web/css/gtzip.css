@@ -1,0 +1,15 @@
+.gt-view { position: relative; overflow: hidden; }
+.gt-stage { position: absolute; inset: 0 auto auto 0; transform-origin: top left; overflow: hidden; }
+.gt-stage [data-layer] {
+  position: absolute;
+  box-sizing: border-box;
+  overflow: hidden;
+  white-space: nowrap;
+  line-height: 1.1;
+  object-fit: fill;
+}
+.gt-stage .gt-text { display: block; min-width: 0; max-width: 100%; padding-inline: 3px; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; }
+.gt-stage img:not([src]) { visibility: hidden; }
+.gt-stage .selected { outline: 3px solid #f9b549; outline-offset: -3px; }
+
+.gt-effect { position: absolute; inset: 0; }

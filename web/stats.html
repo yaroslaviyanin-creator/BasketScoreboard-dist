@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Судья 2 — статистика</title>
+<link rel="stylesheet" href="/css/control.css">
+<style>
+  main { display: grid; grid-template-columns: 1fr 420px 1fr; gap: 12px; padding: 12px; align-items: start; }
+  .team { border-top: 4px solid var(--c); }
+  .team .head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .team .head img { width: 40px; height: 40px; object-fit: contain; }
+  .team .head .nm { font-weight: 800; font-size: 18px; flex: 1; }
+  .team .head .sc { font-size: 40px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .team .sub { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .team .sub .bonus { color: var(--bad); font-weight: 800; }
+  .team .sub button { padding: 4px 8px; font-size: 12px; }
+  .team.active { box-shadow: 0 0 0 2px var(--c); }
+  .sect { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin: 8px 0 4px; display: flex; justify-content: space-between; }
+  .sect .cnt.warn { color: var(--warn); font-weight: 700; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+  .tile {
+    display: grid; grid-template-columns: 46px 1fr auto; align-items: center; gap: 6px; text-align: left;
+    padding: 6px 6px 6px 8px; border-radius: 10px; background: var(--panel2); border: 2px solid transparent; min-height: 54px;
+  }
+  .tile .num { font-size: 26px; font-weight: 800; text-align: center; color: var(--c); font-variant-numeric: tabular-nums; }
+  .tile .nm { font-weight: 600; font-size: 14px; line-height: 1.15; overflow: hidden; }
+  .tile .st { font-size: 11px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .tile .pf { display: inline-flex; gap: 2px; margin-left: 4px; vertical-align: middle; }
+  .tile .pf i { width: 6px; height: 6px; border-radius: 50%; background: #3a4256; }
+  .tile .pf i.f { background: var(--warn); }
+  .tile.f4 .pf i.f { background: #ff7a1a; }
+  .tile.out { background: #3a1416; }
+  .tile.out .num { color: var(--bad); }
+  .tile.court { background: #23324a; }
+  .tile.pendout { background: #4a3a1c; outline: 2px dashed #ffb020; }
+  .tile.pendout .sw { background: #6b4a1f; border-color: #ffb020; }
+  #subBar { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 50; background: #3a2c10; border: 1px solid #ffb020; color: #fff; padding: 10px 14px; border-radius: 12px; display: flex; gap: 12px; align-items: center; box-shadow: 0 8px 30px #000a; }
+  .tile.sel { border-color: var(--accent); background: #3a2a14; }
+  .tile .sw { padding: 6px 7px; font-size: 13px; border-radius: 6px; }
+  .tile.court .sw { background: #1f6b3e; border-color: #27c26c; }
+
+  .center .selbox { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; background: var(--panel2); min-height: 64px; margin-bottom: 10px; border-left: 6px solid var(--c, #444); }
+  .center .selbox .n { font-size: 34px; font-weight: 800; min-width: 54px; text-align: center; }
+  .center .selbox .who { flex: 1; }
+  .center .selbox .who b { font-size: 18px; display: block; }
+  .acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .acts button { padding: 12px 4px; font-weight: 700; font-size: 15px; line-height: 1.15; }
+  .acts button small { display: block; font-weight: 400; font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .acts .made { background: #145c35; border-color: #1f8a52; font-size: 20px; }
+  .acts .miss { background: #3b2020; border-color: #6a2b2b; }
+  .acts .foul { background: #4a3a10; border-color: #8a6a10; }
+  .grp-t { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin: 10px 0 5px; }
+  .astbox { background: #13283a; border: 1px solid #22476a; border-radius: 10px; padding: 8px; margin-top: 10px; }
+  .astbox .row button { flex: 1; min-width: 60px; }
+  .log { max-height: 340px; }
+  .opts { font-size: 12px; color: var(--muted); display: flex; gap: 10px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+  .clockmini { font-variant-numeric: tabular-nums; font-weight: 800; font-size: 18px; }
+  .maphint { min-height: 22px; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .maphint.pend { color: var(--accent); font-weight: 700; }
+  .seg3 button { padding: 4px 8px; font-size: 12px; }
+  .seg3 button.sel { background: var(--accent); border-color: var(--accent); color: #111; font-weight: 700; }
+  .log .it .zone { color: var(--accent); font-size: 12px; white-space: nowrap; }
+  .log .it.hl { background: #2a3142; }
+  @media (max-width: 1250px) { main { grid-template-columns: 1fr 1fr; } .center { grid-column: 1 / -1; order: -1; } }
+  main { grid-template-columns: minmax(180px, 1fr) minmax(285px, 1.45fr) minmax(180px, 1fr); }
+  .center { position: sticky; top: 12px; }
+  .tiles { grid-template-columns: minmax(0, 1fr); }
+  .tile { min-height: 46px; }
+  .acts button { min-height: 48px; }
+  .action-details { margin-top: 12px; }
+  .action-details summary { cursor: pointer; color: var(--muted); }
+  .center .log { max-height: min(160px, 24vh); }
+  @media (max-width: 1250px) { .center { grid-column: auto; order: initial; } }
+  @media (max-width: 720px) {
+    main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .center { grid-column: 1 / -1; grid-row: 2; position: static; }
+    #team-away { grid-column: 2; grid-row: 1; }
+  }
+  #tBanner:not([hidden]) { display: flex; gap: 10px; align-items: center; padding: 8px 14px; background: #12301f; border-bottom: 1px solid #1f8a52; }
+</style>
+<link rel="stylesheet" href="/css/graphite.css">
+<link rel="stylesheet" href="/css/work-nav.css">
+</head>
+<body>
+<header class="top work-header">
+  <h1>📊 СУДЬЯ 2 — СТАТИСТИКА</h1>
+  <span id="conn" class="conn"></span>
+  <span class="clockmini" id="clock"></span>
+  <button id="sideHold" title="Убрать текущую сцену с правого табло и держать заглушку, пока кнопка включена">Правое табло: заглушка</button>
+   <button id="finishMatch" title="Матч завершён: плашка «Превью матча» в эфире сменится на «Итоговый счёт». Нажмите ещё раз, чтобы отменить">Завершить матч</button>
+  <span class="sp"></span>
+  <nav class="work-nav" aria-label="Рабочие страницы"><a class="primary" href="/bracket.html"><b>← Расписание</b></a><a href="/timer.html">Время</a><a href="/stats.html" aria-current="page">Статистика</a><a href="/boxscore.html">Протокол</a></nav>
+</header>
+<div id="tBanner" hidden></div>
+<main>
+  <section class="card team" id="team-home" data-team="home"></section>
+  <section class="center col">
+    <div class="card">
+      <div class="selbox" id="selbox"></div>
+      <div id="map3" hidden>
+        <div class="row" style="justify-content:space-between;margin-bottom:6px">
+          <div class="seg3" id="mapFilter"><button data-f="all">Все</button><button data-f="home">Команда 1</button><button data-f="away">Команда 2</button><button data-f="player">Игрок</button></div>
+          <label class="small" title="Старые броски бледнеют, последние 3 яркие"><input type="checkbox" id="fadeOn" checked> затухание</label>
+          <label class="small" title="Скрыть все точки, кроме последней; предпоследняя очень бледная"><input type="checkbox" id="lastTwo"> только последние</label>
+          <button id="clearPoint3" title="Esc">Сбросить точку</button>
+        </div>
+        <div id="mapHint" class="maphint"></div>
+        <div id="mapBox"></div>
+      </div>
+      <div id="acts"></div>
+      <div id="astbox"></div>
+      <details class="action-details"><summary>Детали действия и настройки ввода</summary><div class="opts">
+        <label><input type="checkbox" id="autoClear" checked> сбрасывать выбор после действия</label>
+        <fieldset id="extra5" hidden><legend>Детали следующего действия · 5×5</legend>
+        <details><summary>Точка броска на площадке</summary><div id="pickCourt" style="max-width:320px;cursor:crosshair"></div><button type="button" id="clearPoint">Снять отметку</button></details>
+        <label><input type="checkbox" id="fastBreak"> Быстрый прорыв</label>
+        <label>Вид броска <select id="shotStyle"><option value="">Обычный</option><option>В проходе</option><option>Сверху</option><option>Добивание</option><option>Крюк</option></select></label>
+        <label>Причина потери <select id="lossReason"><option value="">Без уточнения</option><option>Плохая передача</option><option>Потеря контроля</option><option>Пробежка</option><option>Аут</option><option>3 секунды</option><option>5 секунд</option><option>8 секунд</option><option>24 секунды</option></select></label>
+        </fieldset>
+        <label><input type="checkbox" id="askAst" checked> спрашивать передачу</label>
+      </div></details>
+    </div>
+    <div class="card">
+      <h3 class="row" style="justify-content:space-between">Журнал <button id="undoLast">↶ Отменить последнее <span class="kbd" id="undoKey"></span></button></h3>
+      <div class="log" id="log"></div>
+    </div>
+
+  </section>
+  <section class="card team" id="team-away" data-team="away"></section>
+</main>
+<script src="/js/shotmap.js"></script>
+<script src="/js/shotmap3x3.js"></script>
+<script src="/js/common.js"></script>
+<script src="/js/shortcuts.js"></script>
+<script>
+const $ = BS.$;
+let S = null, D = null;
+let sel = null;          // {team, player|null}
+let activeTeam = "home"; // для клавиатуры
+let astFor = null;       // {team, scorer, until}
+let numBuf = "", numTimer = 0;
+let pending3 = null;     // 3×3: выбранная на карте точка {x, y, zone, pts}, ждёт игрока
+let mapFilter = "all";   // all | home | away | player
+let hiEv = null;         // id события, подсвеченного на карте
+
+BS.connect((st, d) => { S = st; D = d; if (sel && sel.player && !BS.player(S, sel.team, sel.player)) sel = null; render(); });
+
+function sortPlayers(t) {
+  const ps = (S.teams[t].players || []).slice();
+  return ps.sort((a, b) => (parseInt(a.num) || 999) - (parseInt(b.num) || 999));
+}
+
+let pendingOut = null;   // {team, id}: игрок убран, ждём выхода нового
+function render() {
+  renderSubBar();
+  BS.tournamentBanner(S, D, $("#tBanner"));
+  for (const t of ["home", "away"]) renderTeam(t);
+  renderCenter();
+  renderMap3();
+  renderLog();
+}
+
+function renderTeam(t) {
+  const tm = S.teams[t], T = D.teams[t];
+  const box = $("#team-" + t);
+  box.style.setProperty("--c", tm.color);
+  box.classList.toggle("active", activeTeam === t);
+  const ps = sortPlayers(t);
+  const court = ps.filter((p) => T.players[p.id] && T.players[p.id].onCourt);
+  const bench = ps.filter((p) => !(T.players[p.id] && T.players[p.id].onCourt));
+  const need = S.match.mode === "3x3" ? 3 : 5;
+  box.innerHTML = `
+    <div class="head">
+      ${tm.logo ? `<img src="${BS.esc(tm.logo)}">` : ""}
+      <div class="nm">${BS.esc(tm.name)}</div>
+      <div class="sc">${T.score}</div>
+    </div>
+    <div class="sub">
+      фолы: <b>${T.fouls}</b> ${T.bonus ? `<span class="bonus">${T.bonusLevel === 2 ? "БОНУС+" : "БОНУС"}</span>` : ""} · тайм-ауты: <b>${T.timeoutsLeft}</b>
+      <span class="sp" style="flex:1"></span>
+      <button data-a="timeout" ${S.match.mode === "3x3" && T.timeoutsLeft <= 0 ? "disabled" : ""}>Тайм-аут</button>
+      <button data-a="adj" data-v="-1" title="Поправить счёт">−1</button>
+      <button data-a="adj" data-v="1" title="Поправить счёт">+1</button>
+    </div>
+    <button class="tile" data-team-sel="1" style="width:100%;grid-template-columns:46px 1fr;margin-bottom:4px;${sel && sel.team === t && !sel.player ? "border-color:var(--accent)" : ""}">
+      <div class="num">⚑</div><div><div class="nm">Команда</div><div class="st">командный подбор / потеря / фол тренера</div></div>
+    </button>
+    <div class="sect"><span>На площадке</span><span class="cnt ${court.length !== need ? "warn" : ""}">${court.length} / ${need}</span></div>
+    <div class="tiles">${court.map((p) => tile(t, p)).join("") || '<span class="small muted">Отметьте стартовый состав кнопкой ⇅</span>'}</div>
+    <div class="sect"><span>Запас</span></div>
+    <div class="tiles">${bench.map((p) => tile(t, p)).join("")}</div>
+    ${ps.length ? "" : '<p class="muted small">Нет игроков. Добавьте состав на странице «Подготовка».</p>'}
+  `;
+  box.querySelectorAll(".tile[data-id]").forEach((el) => {
+    el.onclick = (e) => {
+      if (e.target.closest(".sw")) { toggleCourt(t, el.dataset.id); return; }
+      select(t, el.dataset.id);
+    };
+  });
+  box.querySelector("[data-team-sel]").onclick = () => select(t, null);
+  box.querySelector('[data-a="timeout"]').onclick = () => addEv({ kind: "timeout", team: t });
+  box.querySelectorAll('[data-a="adj"]').forEach((b) => (b.onclick = () => addEv({ kind: "adjust", team: t, value: +b.dataset.v })));
+}
+
+function tile(t, p) {
+  const L = D.teams[t].players[p.id] || BS.emptyLine();
+  const cls = ["tile"];
+  if (L.onCourt) cls.push("court");
+  const pend = pendingOut && pendingOut.team === t && pendingOut.id === p.id;
+  if (pend) cls.push("pendout");
+  if (L.fouledOut) cls.push("out");
+  if (L.pf >= 4) cls.push("f4");
+  if (sel && sel.team === t && sel.player === p.id) cls.push("sel");
+  const maxF = S.match.mode === "3x3" ? 0 : 5;
+  const dots = maxF ? `<span class="pf">${Array.from({ length: maxF }, (_, i) => `<i class="${i < L.pf ? "f" : ""}"></i>`).join("")}</span>` : ` · Ф ${L.pf}`;
+  return `<div class="${cls.join(" ")}" data-id="${p.id}" role="button" style="--c:${S.teams[t].color}">
+    <div class="num">${BS.esc(p.num)}</div>
+    <div><div class="nm">${BS.esc(BS.pname(p))}</div><div class="st">${L.pts} оч ${dots}</div></div>
+    <button class="sw" title="${pend ? "Отменить замену (вернуть)" : L.onCourt ? "Убрать с площадки" : pendingOut && pendingOut.team === t ? "Выпустить вместо ушедшего" : "Выпустить на площадку"}">${pend ? "↺" : L.onCourt ? "⇩" : "⇧"}</button>
+  </div>`;
+}
+
+function renderCenter() {
+  const box = $("#selbox");
+  if (!sel) {
+    box.style.setProperty("--c", "#444");
+    box.innerHTML = '<div class="who muted">Выберите игрока (клик или номер с клавиатуры)</div>';
+  } else {
+    const tm = S.teams[sel.team];
+    const p = sel.player ? BS.player(S, sel.team, sel.player) : null;
+    const L = p ? D.teams[sel.team].players[p.id] : D.teams[sel.team].line;
+    box.style.setProperty("--c", tm.color);
+    const fg = BS.fgOf(L, S.match.mode);
+    box.innerHTML = `<div class="n" style="color:${tm.color}">${p ? BS.esc(p.num) : "⚑"}</div>
+      <div class="who"><b>${p ? BS.esc(BS.pname(p, true)) : "Команда"}</b><span class="small muted">${BS.esc(tm.name)} · ${L.pts} оч · ${fg.m}/${fg.a} с игры · ${BS.reb(L)} подб · ${L.ast} пер · ${L.pf} ф</span></div>
+      <button id="clearSel">✕</button>`;
+    $("#clearSel").onclick = () => { sel = null; render(); };
+  }
+  $("#extra5").hidden = S.match.mode !== "5x5";
+  const shots = BS.SHOTS[S.match.mode];
+  const m3 = S.match.mode === "3x3";
+  $("#undoKey").textContent = keyLabel("undo");
+  const dis = sel ? "" : "disabled";
+  const pdis = sel && sel.player ? "" : "disabled";
+  const oldDrawn = $("#drawnBy");
+  const offender = JSON.stringify(sel);
+  const keepDrawn = oldDrawn?.dataset.offender === offender ? oldDrawn.value : "";
+  $("#acts").innerHTML = `
+    <div class="grp-t">${m3 ? "Быстрые броски" : "Броски — попал"}</div>
+    <div class="acts">${shots.map((s, i) => `<button class="made" data-shot="${s.key}" data-made="1" ${pdis}>${m3 ? (s.ft ? "+1 ШТР" : "+" + s.pts + " без карты") : "+" + s.pts}<small>${m3 ? keyLabel("made" + i) : s.label + " · " + keyLabel("made" + i)}</small></button>`).join("")}</div>
+    ${m3 ? "" : `<div class="grp-t">Броски — промах</div>
+    <div class="acts">${shots.map((s, i) => `<button class="miss" data-shot="${s.key}" data-made="0" ${pdis}>✗<small>${s.label} · ${keyLabel("miss" + i)}</small></button>`).join("")}</div>
+    <div class="grp-t">Действия</div>
+    <div class="acts">
+      <button data-k="reb" data-off="0" ${dis}>Подбор<small>в защите · ${keyLabel("rebD")}</small></button>
+      <button data-k="reb" data-off="1" ${dis}>Подбор<small>в атаке · ${keyLabel("rebO")}</small></button>
+      <button data-k="ast" ${pdis}>Передача<small>${keyLabel("ast")}</small></button>
+      <button data-k="stl" ${pdis}>Перехват<small>${keyLabel("stl")}</small></button>
+      <button data-k="blk" ${pdis}>Блок<small>${keyLabel("blk")}</small></button>
+      <button data-k="tov" ${dis}>Потеря<small>${keyLabel("tov")}</small></button>
+    </div>`}
+    <div class="grp-t">Фолы</div>
+    <div class="acts" style="grid-template-columns:repeat(4,1fr)">
+      <button class="foul" data-f="P" ${dis}>Фол<small>${keyLabel("foul")}</small></button>
+      <button class="foul" data-f="T" ${dis}>Техн.</button>
+      <button class="foul" data-f="U" ${pdis}>Неспорт.</button>
+      <button class="foul" data-f="D" ${pdis}>Дискв.</button>
+    </div>
+    ${S.match.mode === "5x5" && sel?.player ? `<label>На ком фол <select id="drawnBy"><option value="">Без игрока</option>${S.teams[BS.other(sel.team)].players.map(p => `<option value="${BS.esc(p.id)}">#${BS.esc(p.num)} ${BS.esc(BS.pname(p))}</option>`).join("")}</select></label> <button data-f="O">Фол в нападении</button>` : ""}`;
+  if ($("#drawnBy")) {
+    $("#drawnBy").dataset.offender = offender;
+    $("#drawnBy").value = keepDrawn;
+  }
+  BS.$$("#acts [data-shot]").forEach((b) => (b.onclick = () => doShot(b.dataset.shot, b.dataset.made === "1")));
+  BS.$$("#acts [data-k]").forEach((b) => (b.onclick = () => doAct(b.dataset.k, b.dataset.off === "1")));
+  BS.$$("#acts [data-f]").forEach((b) => (b.onclick = () => doFoul(b.dataset.f)));
+  renderAst();
+}
+
+function renderAst() {
+  const box = $("#astbox");
+  if (!astFor || Date.now() > astFor.until) { box.innerHTML = ""; return; }
+  const T = D.teams[astFor.team];
+  const mates = sortPlayers(astFor.team).filter((p) => p.id !== astFor.scorer && T.players[p.id] && T.players[p.id].onCourt);
+  box.innerHTML = `<div class="astbox"><div class="small muted" style="margin-bottom:6px">Передача на этот бросок?</div>
+    <div class="row">${mates.map((p) => `<button data-ast="${p.id}"><b>${BS.esc(p.num)}</b> ${BS.esc(p.last || "")}</button>`).join("")}
+    <button data-ast="">Без передачи</button></div></div>`;
+  box.querySelectorAll("[data-ast]").forEach((b) => (b.onclick = () => {
+    const id = b.dataset.ast, t = astFor.team;
+    astFor = null;
+    if (id) addEv({ kind: "ast", team: t, player: id });
+    renderAst();
+  }));
+}
+setInterval(() => { if (astFor && Date.now() > astFor.until) { astFor = null; renderAst(); } }, 500);
+
+let pendingPoint = null;
+const pickCourt = document.getElementById("pickCourt");
+function drawCourt() { pickCourt.innerHTML = ShotMap.draw(S.events, pendingPoint); }
+pickCourt.onclick = event => {
+  const bounds = pickCourt.firstElementChild.getBoundingClientRect();
+  pendingPoint = { x: (event.clientX - bounds.left) / bounds.width, y: (event.clientY - bounds.top) / bounds.height };
+  drawCourt();
+};
+document.getElementById("clearPoint").onclick = () => { pendingPoint = null; drawCourt(); };
+function renderLog() {
+  if (S.match.mode === "5x5") drawCourt();
+  else pendingPoint = null;
+  const evs = S.events.slice(-80).reverse();
+  $("#log").innerHTML = evs.map((ev) => {
+    const c = S.teams[ev.team] ? S.teams[ev.team].color : "#666";
+    const pos = ev.kind === "shot" && ShotMap3.valid(ev.shotPos) ? ev.shotPos : null;
+    return `<div class="it ${ev.undone ? "undone" : ""} ${hiEv === ev.id ? "hl" : ""}" data-ev="${pos && ev.made && !ev.undone ? ev.id : ""}">
+      <span class="dot" style="background:${c}"></span>
+      <span class="t">${BS.evTime(S, ev)}</span>
+      <span class="d">${BS.esc(BS.describe(S, ev))}</span>
+      ${pos ? `<span class="zone" title="Бросок отмечен на карте">◎ ${ShotMap3.zoneLabel(pos)}</span>` : ""}
+      <button data-u="${ev.id}" data-v="${ev.undone ? 0 : 1}" title="${ev.undone ? "Вернуть" : "Отменить"}">${ev.undone ? "↷" : "↶"}</button>
+    </div>`;
+  }).join("") || '<div class="muted small">Пока событий нет</div>';
+  BS.$$("#log .it[data-ev]").forEach((el) => {
+    const id = +el.dataset.ev;
+    if (!id) return;
+    const set = (v) => { if (hiEv !== v) { hiEv = v; el.classList.toggle("hl", v === id); renderMap3(); } };
+    el.onmouseenter = () => set(id);
+    el.onmouseleave = () => set(null);
+    el.onclick = (e) => { if (!e.target.closest("button")) set(hiEv === id ? null : id); };
+  });
+  BS.$$("#log [data-u]").forEach((b) => (b.onclick = () => BS.act("undo", { id: +b.dataset.u, undone: b.dataset.v === "1" })));
+}
+
+function renderMap3() {
+  const on = S.match.mode === "3x3";
+  $("#map3").hidden = !on;
+  if (!on) { pending3 = null; return; }
+  BS.$$("#mapFilter [data-f]").forEach((b) => b.classList.toggle("sel", b.dataset.f === mapFilter));
+  const shots = S.events.filter((e) => e.kind === "shot" && e.made && !e.undone && ShotMap3.valid(e.shotPos) && (
+    mapFilter === "all" || (mapFilter === "player" ? sel && sel.player && e.team === sel.team && e.player === sel.player : e.team === mapFilter)));
+  const h = $("#mapHint");
+  h.className = "maphint" + (pending3 ? " pend" : "");
+  h.textContent = pending3 ? "Точка +" + pending3.pts + " выбрана — кликните игрока или введите номер"
+    : sel && sel.player ? "Игрок выбран — кликните место броска на карте" : "Кликните место броска или сначала выберите игрока";
+  $("#mapBox").innerHTML = ShotMap3.draw({ shots, colors: { home: S.teams.home.color, away: S.teams.away.color }, pending: pending3, hi: hiEv, fade: $("#fadeOn").checked, lastTwo: $("#lastTwo").checked });
+  ShotMap3.animate($("#mapBox"));
+}
+$("#fadeOn").onchange = renderMap3;
+$("#lastTwo").onchange = renderMap3;
+
+function record3(team, player, pos) {
+  addEv({ kind: "shot", team, player, pts: pos.pts, made: true, shotPos: { x: pos.x, y: pos.y, zone: pos.zone } });
+  pending3 = null;
+  astFor = null;
+  after();
+}
+
+$("#mapBox").onclick = (e) => {
+  const svg = $("#mapBox svg");
+  if (!svg) return;
+  const p = ShotMap3.pointFrom(svg, e), z = ShotMap3.classify(p.x, p.y);
+  const pos = { x: p.x, y: p.y, zone: z.zone, pts: z.pts };
+  if (sel && sel.player) record3(sel.team, sel.player, pos);   // сценарий Б: игрок → карта
+  else { pending3 = pos; renderMap3(); }                        // сценарий А: карта → игрок
+};
+$("#clearPoint3").onclick = () => { pending3 = null; renderMap3(); };
+BS.$$("#mapFilter [data-f]").forEach((b) => (b.onclick = () => { mapFilter = b.dataset.f; renderMap3(); }));
+
+function select(team, player) {
+  if (S.match.mode === "3x3" && pending3 && player) { activeTeam = team; record3(team, player, pending3); return; }
+  activeTeam = team;
+  if (sel && sel.team === team && sel.player === player) sel = null;
+  else sel = { team, player };
+  render();
+}
+
+function addEv(ev) {
+  ev.by = "stats";
+  return BS.event(ev);
+}
+
+function after() {
+  if ($("#autoClear").checked) sel = null;
+  render();
+}
+
+function doShot(key, made) {
+  if (S.match.mode === "3x3" && !made) return;   // в 3×3 промахи не фиксируются
+  if (!sel || !sel.player) return BS.toast("Выберите игрока");
+  const s = BS.SHOTS[S.match.mode].find((x) => x.key === key);
+  const ev = { kind: "shot", team: sel.team, player: sel.player, pts: s.pts, made };
+  if (S.match.mode === "5x5") {
+    if (!s.ft && ShotMap.valid(pendingPoint)) ev.point = pendingPoint;
+    pendingPoint = null;
+    ev.fastBreak = $("#fastBreak").checked;
+    if (!s.ft) ev.style = $("#shotStyle").value;
+    $("#fastBreak").checked = false;
+    $("#shotStyle").value = "";
+  }
+  if (S.match.mode === "3x3") {
+    // штрафной ставится на линию штрафных; +1/+2 «без карты» идут без координат
+    ev.shotPos = s.ft ? { x: ShotMap3.FT.x, y: ShotMap3.FT.y, zone: "ft" } : null;
+    pending3 = null;
+  }
+  if (s.ft) ev.ft = ev.isFt = true;
+  addEv(ev);
+  if (made && !s.ft && $("#askAst").checked) astFor = { team: sel.team, scorer: sel.player, until: Date.now() + 8000 };
+  else astFor = null;
+  after();
+}
+
+function doAct(kind, off) {
+  if (S.match.mode === "3x3") return;   // подборы, передачи и т.п. в 3×3 не ведутся
+  if (!sel) return BS.toast("Выберите игрока или команду");
+  if (!sel.player && !["reb", "tov"].includes(kind)) return BS.toast("Нужно выбрать игрока");
+  const ev = { kind, team: sel.team, player: sel.player || null };
+  if (kind === "tov" && S.match.mode === "5x5") {
+    ev.reason = $("#lossReason").value;
+    $("#lossReason").value = "";
+  }
+  if (kind === "reb") ev.off = off;
+  addEv(ev);
+  astFor = null;
+  after();
+}
+
+function doFoul(ftype) {
+  if (!sel) return BS.toast("Выберите игрока или команду");
+  const ev = { kind: "foul", team: sel.team, player: sel.player || null, ftype };
+  if ($("#drawnBy")?.value) ev.drawnBy = $("#drawnBy").value;
+  if ($("#drawnBy")) $("#drawnBy").value = "";
+  if (ftype === "O") { ev.ftype = "P"; ev.offensive = true; }
+  if (!sel.player) ev.coach = true; // технический фол тренеру/скамейке — не командный
+  addEv(ev).then(() => {
+    if (sel === null && ev.player) {
+      const L = D.teams[ev.team].players[ev.player];
+      if (L && L.fouledOut) BS.toast("Игрок набрал предельное число фолов");
+    }
+  });
+  astFor = null;
+  after();
+}
+
+// Замена пишется ОДНИМ событием: сначала убираем игрока (ждём), потом выпускаем нового.
+function toggleCourt(t, id) {
+  const L = D.teams[t].players[id];
+  const onNow = !!(L && L.onCourt);
+  if (onNow) {
+    if (pendingOut && pendingOut.team === t && pendingOut.id === id) { pendingOut = null; render(); return; }   // вернули того же — замены нет
+    pendingOut = { team: t, id };
+    render();
+    return;
+  }
+  if (pendingOut && pendingOut.team === t) {
+    const out = pendingOut.id;
+    pendingOut = null;
+    addEv({ kind: "sub", team: t, player: out, playerIn: id });
+    return;
+  }
+  const need = S.match.mode === "3x3" ? 3 : 5;
+  if (D.teams[t].onCourt.length >= need) { BS.toast("На площадке уже " + need + " — сначала уберите игрока (⇩)"); return; }
+  addEv({ kind: "sub", team: t, player: id, in: true });
+}
+function renderSubBar() {
+  if (pendingOut) {
+    const L = D.teams[pendingOut.team].players[pendingOut.id];
+    if (!L || !L.onCourt) pendingOut = null;
+  }
+  let bar = $("#subBar");
+  if (!pendingOut) { if (bar) bar.remove(); return; }
+  const p = BS.player(S, pendingOut.team, pendingOut.id);
+  if (!bar) { bar = document.createElement("div"); bar.id = "subBar"; document.body.appendChild(bar); }
+  bar.innerHTML = `<span>Замена: уходит <b>#${BS.esc(p ? p.num : "?")} ${BS.esc(p ? BS.pname(p) : "")}</b>. Выберите, кто выходит (⇧).</span><button id="subNone">Без замены</button><button id="subCancel">Отмена</button>`;
+  $("#subCancel").onclick = () => { pendingOut = null; render(); };
+  $("#subNone").onclick = () => { const o = pendingOut; pendingOut = null; addEv({ kind: "sub", team: o.team, player: o.id, in: false }); };
+}
+
+$("#undoLast").onclick = () => BS.act("undoLast", { by: "stats" });
+$("#sideHold").onclick = () => BS.patch("settings", { sideLedHold: !(S.settings && S.settings.sideLedHold) });
+$("#finishMatch").onclick = () => {
+  const done = !!(S && S.match.finished);
+  if (!done && !confirm("Завершить матч со счётом " + D.teams.home.score + ":" + D.teams.away.score + "?")) return;
+  BS.act("finishMatch", { on: !done });   // повторное нажатие отменяет завершение
+};
+
+// ---------------- клавиатура (по физическим клавишам — раскладка не важна)
+const actions = {
+  undo: ["Отменить последнее действие", "Mod+KeyZ", () => $("#undoLast").click()],
+  team: ["Переключить команду", "Tab", () => { activeTeam = BS.other(activeTeam); sel = null; numBuf = ""; render(); }],
+  clear: ["Снять выбор игрока / точку на карте", "Escape", () => { sel = null; pending3 = null; pendingOut = null; numBuf = ""; render(); }],
+  rebD: ["Подбор в защите", "KeyR", () => doAct("reb", false)],
+  rebO: ["Подбор в атаке", "KeyT", () => doAct("reb", true)],
+  ast: ["Передача", "KeyA", () => doAct("ast")],
+  stl: ["Перехват", "KeyS", () => doAct("stl")],
+  blk: ["Блок", "KeyB", () => doAct("blk")],
+  tov: ["Потеря", "KeyL", () => doAct("tov")],
+  foul: ["Персональный фол", "KeyF", () => doFoul("P")],
+  tech: ["Технический фол", "", () => doFoul("T")],
+  unsport: ["Неспортивный фол", "", () => { if (sel?.player) doFoul("U"); }],
+  disqualify: ["Дисквалифицирующий фол", "", () => { if (sel?.player) doFoul("D"); }],
+  offensive: ["Фол в нападении (5×5)", "", () => { if (S.match.mode === "5x5" && sel?.player) doFoul("O"); }],
+  sub: ["Выпустить / убрать игрока", "Enter", () => sel?.player && toggleCourt(sel.team, sel.player)]
+};
+["Штрафной", "2-очковый (1 в 3×3)", "3-очковый (2 в 3×3)"].forEach((name, index) => {
+  const code = ["KeyQ", "KeyW", "KeyE"][index];
+  const shoot = made => () => S.match.mode === "3x3" && !made ? null : doShot(BS.SHOTS[S.match.mode][index].key, made);
+  actions["made" + index] = [name + " · попадание", code, shoot(true)];
+  actions["miss" + index] = [name + " · промах", "Shift+" + code, shoot(false)];
+});
+const keyLabel = Shortcuts.mount("stats", actions, {
+  ready: () => S,
+  onChange: () => S && render(),
+  numbers(digit) {
+    numBuf += digit;
+    clearTimeout(numTimer);
+    numTimer = setTimeout(() => (numBuf = ""), 1200);
+    const p = S.teams[activeTeam].players.find(player => String(player.num) === numBuf);
+    if (p) {
+      if (S.match.mode === "3x3" && pending3) { record3(activeTeam, p.id, pending3); numBuf = ""; return; }
+      sel = { team: activeTeam, player: p.id }; render();
+    }
+  }
+});
+
+function tick() {
+  if (S) {
+    const untimed = BS.periodLenMs(S, S.clock.period) <= 0;
+    $("#clock").textContent = (BS.periodShort(S) ? BS.periodShort(S) + " · " : "") + (untimed ? "" : BS.fmtGame(BS.rem(S.clock.game)));
+    $("#clock").style.color = S.clock.game.running ? "var(--ok)" : "";
+    const hold = !!(S.settings && S.settings.sideLedHold), hb = $("#sideHold");
+    hb.classList.toggle("primary", hold);
+    hb.textContent = hold ? "Правое табло: заглушка (включено)" : "Правое табло: заглушка";
+    const fin = !!S.match.finished, fb = $("#finishMatch");
+    const saved = fin && !!S.match.scheduleId;
+    fb.classList.toggle('primary', fin);
+    fb.disabled = saved;
+    fb.textContent = saved ? 'Результат сохранён' : fin ? 'Матч завершён · отменить' : 'Завершить матч';
+    fb.title = saved ? 'Исправить счёт можно в расписании' : 'Завершить матч и показать итоговый счёт';
+  }
+  requestAnimationFrame(tick);
+}
+tick();
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+/* Тема «Стандарт». Скопируйте папку темы, переименуйте и меняйте значения ниже.
+   Этот файл подключается и к плашкам трансляции (overlay.html), и к ЛЭД-табло (led.html).
+   Можно переопределять любые правила из web/css/overlay-base.css и web/css/led-base.css. */
+:root {
+  /* Шрифт. Свой шрифт: положите файл в папку темы и раскомментируйте @font-face ниже. */
+  /* @font-face { font-family: "MyFont"; src: url("MyFont-Bold.ttf"); font-weight: 700; } */
+  --font: "Bahnschrift", "DIN Condensed", "Roboto Condensed", "Arial Narrow", Arial, sans-serif;
+
+  /* Плашки трансляции */
+  --plate-bg: #10141d;
+  --plate-bg2: #1b2130;
+  --plate-fg: #ffffff;
+  --plate-muted: #9aa3b5;
+  --accent: #ff8a1f;
+  --clock-bg: #0a0d13;
+  --clock-fg: #ffffff;
+  --shot-bg: #ffcc00;
+  --shot-fg: #111111;
+  --radius: 6px;
+  --bug-x: 60px;   /* положение верхнего счёта */
+  --bug-y: 48px;
+  --lower-y: 120px; /* отступ нижних плашек от низа кадра */
+
+  /* ЛЭД-табло */
+  --led-bg: #000000;
+  --led-panel: #0d1118;
+  --led-fg: #ffffff;
+  --led-muted: #8e97aa;
+  --led-clock: #ffffff;
+  --led-shot: #ffcc00;
+  --led-accent: #ff8a1f;
+  --led-red: #ff3b30;
+}

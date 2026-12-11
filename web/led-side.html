@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>ЛЭД: события</title>
+<link rel="stylesheet" href="/css/led-base.css">
+<link rel="stylesheet" id="theme-css" href="/themes/default/theme.css">
+<style>
+  #side { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: #000; color: #fff; font-family: var(--font); overflow: hidden; font-variant-numeric: tabular-nums; }
+  #side * { box-sizing: border-box; }
+  #idle { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 4); padding: 0 calc(var(--u) * 5); text-align: center; }
+  #idle .big { font-size: calc(var(--u) * 20); font-weight: 800; text-transform: uppercase; letter-spacing: .02em; }
+  #idle .sub { font-size: calc(var(--u) * 11); color: var(--led-muted); font-weight: 700; text-transform: uppercase; }
+  #idle .k { font-size: calc(var(--u) * 8); color: var(--led-accent); font-weight: 700; letter-spacing: .15em; }
+  #idle .vs { font-size: calc(var(--u) * 16); font-weight: 800; text-transform: uppercase; display: flex; gap: calc(var(--u) * 4); align-items: center; justify-content: center; }
+  #idle .vs i { font-style: normal; color: var(--led-muted); font-size: calc(var(--u) * 10); }
+  #idle .team { flex: 1; min-width: 0; text-align: center; }
+  #idle .team .tn { font-size: calc(var(--u) * 9); font-weight: 800; color: var(--c); text-transform: uppercase; margin-bottom: calc(var(--u) * 2); }
+  #idle .team .pl { font-size: calc(var(--u) * 11); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #idle .team .pl b { color: var(--c); filter: brightness(1.5); margin-right: calc(var(--u) * 1.5); }
+  #idle .stack { display: flex; flex-direction: column; gap: calc(var(--u) * 2); align-items: center; }
+  #banner { position: absolute; inset: 0; display: flex; align-items: center; gap: calc(var(--u) * 5); padding: 0 calc(var(--u) * 6); background: linear-gradient(90deg, var(--c), color-mix(in srgb, var(--c) 55%, #000)); transform: translateY(105%); opacity: 0; transition: transform .45s cubic-bezier(.2,.9,.3,1), opacity .3s; }
+  #banner.show { transform: none; opacity: 1; }
+  #banner .ph { width: calc(var(--u) * 80); height: calc(var(--u) * 80); border-radius: 50%; background: #0006; overflow: hidden; display: grid; place-items: center; flex: none; font-size: calc(var(--u) * 38); font-weight: 800; }
+  #banner .ph img { width: 100%; height: 100%; object-fit: cover; }
+  #banner .who { flex: 1; min-width: 0; }
+  #banner .kind { font-size: calc(var(--u) * 10); letter-spacing: .25em; font-weight: 700; opacity: .85; }
+  #banner .name { font-size: calc(var(--u) * 24); font-weight: 800; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.05; }
+  #banner .name b { margin-right: calc(var(--u) * 3); }
+  #banner .info { font-size: calc(var(--u) * 11); font-weight: 700; opacity: .9; text-transform: uppercase; }
+  #banner .badge { font-size: calc(var(--u) * 52); font-weight: 800; background: #fff; color: var(--c); border-radius: calc(var(--u) * 6); padding: 0 calc(var(--u) * 6); line-height: 1.15; white-space: nowrap; flex: none; }
+  #banner .badge.alert { background: #ffd23f; color: #111; font-size: calc(var(--u) * 20); text-align: center; line-height: 1.1; padding: calc(var(--u) * 3) calc(var(--u) * 5); }
+  #banner .sub { display: flex; gap: calc(var(--u) * 6); align-items: center; flex: 1; font-size: calc(var(--u) * 20); font-weight: 800; text-transform: uppercase; min-width: 0; }
+  #banner .sub .o { opacity: .75; } #banner .sub .arr { font-size: calc(var(--u) * 28); }
+</style>
+</head>
+<body class="ledpage">
+<div id="side">
+  <div id="idle"></div>
+  <div id="banner"></div>
+</div>
+<div id="hint">Двойной клик — во весь экран (F11). Размер: <span id="sz"></span></div>
+<script src="/js/common.js"></script>
+<script>
+const $ = BS.$;
+const stage = $("#side");
+const qs = new URLSearchParams(location.search);
+let W = 0, H = 0, fitFn = null, hideT = 0, idleHtml = null;
+
+function applySize(st) {
+  const s = st.settings;
+  const w = +(qs.get("w") || s.sideLedWidth || 1280), h = +(qs.get("h") || s.sideLedHeight || 256);
+  if (w === W && h === H) return;
+  W = w; H = h;
+  stage.style.setProperty("--u", Math.min(h / 100, w / 500) + "px");
+  stage.style.width = w + "px"; stage.style.height = h + "px";
+  $("#sz").textContent = w + "×" + h;
+  if (fitFn) window.removeEventListener("resize", fitFn);
+  fitFn = BS.fitStage(stage, w, h);
+}
+
+// ------------------------------------------------ спокойное состояние
+function teamName(st, id) {
+  const t = (st.tournament.teams || []).find((x) => x.id === id);
+  return t ? (t.short || t.name) : "";
+}
+function idleContent(st, D) {
+  const mode = st.settings.sideLedIdleMode || "tournament";
+  const title = st.tournament.title || st.match.title || "";
+  if (mode === "blank") return "";
+  if (mode === "nextMatch") {
+    const ms = st.tournament.matches || [];
+    const next = st.graphics.sc.schedule.source === 'schedule' && BS.fixtureRows(st).find(r=>!r.done);
+    if (next) return `<div class="stack"><div class="k">СЛЕДУЮЩИЙ МАТЧ · ${BS.esc([next.time,next.stage,next.gender].filter(Boolean).join(' · '))}</div><div class="vs">${BS.esc(next.a)}<i>vs</i>${BS.esc(next.b)}</div></div>`;
+    const m = ms.filter((x) => x.status === "pending" && x.teamAId && x.teamBId)
+      .sort((a, b) => a.round - b.round || a.index - b.index)[0];
+    if (!m) return `<div class="stack"><div class="k">СЛЕДУЮЩИЙ МАТЧ</div><div class="sub">${BS.esc(title || "Турнир")}</div></div>`;
+    return `<div class="stack"><div class="k">СЛЕДУЮЩИЙ МАТЧ · ${BS.esc(m.label || "")}</div>
+      <div class="vs">${BS.esc(teamName(st, m.teamAId))}<i>vs</i>${BS.esc(teamName(st, m.teamBId))}</div></div>`;
+  }
+  if (mode === "players") {
+    const col = (t) => {
+      const tm = st.teams[t];
+      const ids = D.teams[t].onCourt;
+      const ps = (tm.players || []).filter((p) => ids.includes(p.id)).slice(0, 3);
+      return `<div class="team" style="--c:${tm.color}"><div class="tn">${BS.esc(tm.short || tm.name)}</div>${ps.map((p) => `<div class="pl"><b>${BS.esc(p.num)}</b>${BS.esc(BS.pname(p))}</div>`).join("") || '<div class="pl">—</div>'}</div>`;
+    };
+    return col("home") + col("away");
+  }
+  // tournament: название турнира и текущий матч
+  const h = st.teams.home, a = st.teams.away;
+  return `<div class="stack"><div class="big">${BS.esc(title || "Баскетбол 3×3")}</div>
+    <div class="sub">${BS.esc(h.short || h.name)} ${D.teams.home.score} : ${D.teams.away.score} ${BS.esc(a.short || a.name)}</div></div>`;
+}
+
+// ------------------------------------------------ события
+const watch = BS.eventWatcher();
+let subBuf = null;
+
+function flash(color, html) {
+  const b = $("#banner");
+  b.style.setProperty("--c", color);
+  b.innerHTML = html;
+  b.classList.add("show");
+  clearTimeout(hideT);
+  hideT = setTimeout(() => b.classList.remove("show"), BS.state.settings.sideLedEventDurationMs || 3500);
+}
+function photoOf(p) {
+  return `<div class="ph">${p && p.photo ? `<img src="${BS.esc(p.photo)}" alt="">` : BS.esc(p ? p.num : "")}</div>`;
+}
+function who(p) { return p ? `<b>#${BS.esc(p.num)}</b>${BS.esc(BS.pname(p))}` : ""; }
+
+function onEvent(st, D, ev) {
+  const s = st.settings;
+  if (!s.sideLedEnabled) return;
+  const tm = st.teams[ev.team];
+  if (!tm) return;
+  const p = ev.player ? BS.player(st, ev.team, ev.player) : null;
+  const T = D.teams[ev.team];
+  if (ev.kind === "shot" && ev.made && s.sideLedShowPoints) {
+    const L = p ? T.players[p.id] : null;
+    flash(tm.color, `${photoOf(p)}<div class="who"><div class="kind">${BS.esc(tm.name)}</div>
+      <div class="name">${p ? who(p) : BS.esc(tm.name)}</div>${L ? `<div class="info">В матче: ${L.pts} оч.</div>` : ""}</div>
+      <div class="badge">+${ev.pts}${ev.ft ? " ШТР" : ""}</div>`);
+  } else if (ev.kind === "foul" && s.sideLedShowFouls) {
+    const lbl = { P: "ФОЛ", T: "ТЕХН.", U: "НЕСПОРТ.", D: "ДИСКВ." }[ev.ftype || "P"];
+    const alert = T.bonusLevel === 2 ? "БОНУС 2 ШТР<br>+ ВЛАДЕНИЕ" : T.bonusLevel === 1 ? "БОНУС<br>2 ШТР" : "";
+    flash(tm.color, `${photoOf(p)}<div class="who"><div class="kind">${lbl}${ev.coach ? " · ТРЕНЕР" : ""}</div>
+      <div class="name">${p ? who(p) : BS.esc(tm.name)}</div><div class="info">Командные фолы: ${T.fouls}</div></div>
+      ${alert ? `<div class="badge alert">${alert}</div>` : ""}`);
+  } else if (ev.kind === "sub" && s.sideLedShowSubs && ev.by !== "system") {
+    if (ev.playerIn != null) {   // объединённая замена одним событием
+      if (subBuf) { clearTimeout(subBuf.t); subBuf = null; }
+      const pin = BS.player(st, ev.team, ev.playerIn);
+      flash(tm.color, `<div class="who"><div class="kind">ЗАМЕНА · ${BS.esc(tm.name)}</div>
+        <div class="sub">${p ? `<span class="o">↓ ${who(p)}</span>` : ""}${p && pin ? '<span class="arr">→</span>' : ""}${pin ? `<span>↑ ${who(pin)}</span>` : ""}</div></div>`);
+      return;
+    }
+    if (!subBuf || subBuf.team !== ev.team) subBuf = { team: ev.team, out: null, in: null };
+    subBuf[ev.in ? "in" : "out"] = p;
+    clearTimeout(subBuf.t);
+    const done = () => {
+      const x = subBuf; subBuf = null;
+      if (!x) return;
+      flash(tm.color, `<div class="who"><div class="kind">ЗАМЕНА · ${BS.esc(tm.name)}</div>
+        <div class="sub">${x.out ? `<span class="o">↓ ${who(x.out)}</span>` : ""}${x.out && x.in ? '<span class="arr">→</span>' : ""}${x.in ? `<span>↑ ${who(x.in)}</span>` : ""}</div></div>`);
+    };
+    if (subBuf.in && subBuf.out) done(); else subBuf.t = setTimeout(done, 700);
+  }
+}
+
+BS.connect((st, D) => {
+  applySize(st);
+  document.body.style.visibility = st.settings.sideLedEnabled === false ? "hidden" : "";
+  const html = idleContent(st, D);
+  if (html !== idleHtml) { $("#idle").innerHTML = html; idleHtml = html; }
+  watch(st, (ev) => onEvent(st, D, ev));
+});
+
+document.addEventListener("dblclick", () => {
+  if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
+});
+let hintT;
+document.addEventListener("mousemove", () => { document.body.classList.add("showhint"); clearTimeout(hintT); hintT = setTimeout(() => document.body.classList.remove("showhint"), 2000); });
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+.DS_Store
+state.json
+state.json.tmp
+uploads/
+.claude/
+__pycache__/
+*.pyc
+/graphics-src/
+/web/assets/kb/ref/
+/protocols/

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang='ru'>
+<head>
+<meta charset='utf-8'>
+<title>Боковое табло 3x3 (новая графика)</title>
+<link rel='stylesheet' href='/css/fonts.css'>
+<link rel='stylesheet' href='/css/tablo.css'>
+<link rel='stylesheet' href='/css/tablo-side.css'>
+<link rel='stylesheet' href='/css/tablo-super.css'>
+</head>
+<body>
+<div id='side' class='tbstage'><div class='inner'>
+  <div id='idle' aria-hidden='true'>
+    <video id='loop-cup' class='on-top' muted loop autoplay playsinline preload='auto' disablepictureinpicture poster='/assets/tablo/loop/side-idle-cup.jpg'>
+      <source src='/assets/tablo/loop/side-idle-cup.webm' type='video/webm'><source src='/assets/tablo/loop/side-idle-cup.mp4' type='video/mp4'>
+    </video>
+    <video id='loop-super' muted loop autoplay playsinline preload='auto' disablepictureinpicture poster='/assets/tablo/loop/side-idle-super.jpg'>
+      <source src='/assets/tablo/loop/side-idle-super.webm' type='video/webm'><source src='/assets/tablo/loop/side-idle-super.mp4' type='video/mp4'>
+    </video>
+  </div>
+  <div id='side-off' hidden></div>
+
+  <section id='s-pts' class='scene'>
+    <img class='bg' src='/assets/tablo/clean/points_bg.png' alt=''>
+    <div class='photo ph-l'></div>
+    <img class='frame' src='/assets/tablo/points_mask.png' alt=''>
+    <div class='tx plus dg fit' style='--i:0'></div>
+    <div class='pts-top'>
+      <div class='tx pl-num dg' style='--i:1'></div>
+      <div class='tx pl-name ln' data-wrap style='--i:2'></div>
+    </div>
+    <div class='pts-bot'>
+      <div class='tx pl-lbl sm' style='--i:3'>очки<br>за игру:</div>
+      <div class='tx pl-val dg' style='--i:4'></div>
+    </div>
+  </section>
+
+  <section id='s-st' class='scene'>
+    <img class='bg' src='/assets/tablo/clean/stats_bg.png' alt=''>
+    <div class='photo ph-l'></div>
+    <img class='frame' src='/assets/tablo/stats_mask.png' alt=''>
+    <div class='st-top'>
+      <div class='tx num dg' style='--i:0'></div>
+      <div class='tx name ln' data-wrap style='--i:1'></div>
+    </div>
+    <div class='st-cols'>
+      <div class='st-col'><div class='tx lb sm' style='--i:2'>фол:</div><div class='tx vl dg' data-k='pf' style='--i:2'></div></div>
+      <div class='st-col'><div class='tx lb sm' style='--i:3'>технический фол:</div><div class='tx vl dg' data-k='tf' style='--i:3'></div></div>
+      <div class='st-col'><div class='tx lb sm' style='--i:4'>неспортивный фол:</div><div class='tx vl dg' data-k='uf' style='--i:4'></div></div>
+      <div class='st-col'><div class='tx lb sm' style='--i:5'>дисквалифицирующий:</div><div class='tx vl dg' data-k='df' style='--i:5'></div></div>
+    </div>
+  </section>
+
+  <section id='s-sub' class='scene'>
+    <img class='bg' src='/assets/tablo/clean/sub_bg.png' alt=''>
+    <div class='photo ph-l'></div>
+    <div class='photo ph-r'></div>
+    <img class='frame' src='/assets/tablo/sub_mask.png' alt=''>
+    <div class='tx word sm' style='--i:0'>Замена</div>
+    <div class='tx l-num dg' style='--i:1'></div>
+    <div class='tx l-name ln' style='--i:2'></div>
+    <div class='tx r-num dg' style='--i:3'></div>
+    <div class='tx r-name ln rt' style='--i:4'></div>
+  </section>
+</div></div>
+<div id='hint'>Двойной клик — во весь экран (F11)</div>
+<script src='/js/common.js'></script>
+<script src='/js/tablo-fit.js'></script>
+<script src='/js/tablo-side.js'></script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Турнирная сетка</title>
+<link rel="stylesheet" href="/css/control.css">
+<link rel="stylesheet" href="/css/work-nav.css">
+<link rel="stylesheet" href="/css/team-editor.css">
+<style>
+  main { padding: 14px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .tabs button.sel { background: var(--accent); border-color: var(--accent); color: #111; font-weight: 700; }
+  .livebar[hidden] { display: none; }
+  .livebar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 12px; margin-bottom: 12px; border-radius: 10px; background: #3a1416; border: 1px solid #9a2a2a; }
+  .scroll { overflow: auto; padding-bottom: 12px; }
+  .tree { display: flex; position: relative; transform-origin: 0 0; }
+  .round { width: 270px; flex: none; display: flex; flex-direction: column; }
+  .round h4 { margin: 0 0 6px; text-align: center; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-size: 12px; }
+  .round .col { flex: 1; display: flex; flex-direction: column; }
+  .mw { flex: 1; display: flex; align-items: center; padding: 6px 20px; position: relative; }
+  .mw i { position: absolute; border: 0 solid #5a6785; }
+  .mw .st { right: 0; width: 20px; top: 50%; border-top-width: 2px; }
+  .mw .vl { right: 0; width: 0; border-right-width: 2px; }
+  .mw.top .vl { top: 50%; bottom: 0; } .mw.bot .vl { top: 0; bottom: 50%; }
+  .mw .in { left: 0; width: 20px; top: 50%; border-top-width: 2px; }
+  .mc { width: 100%; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .mc.live { border-color: var(--bad); box-shadow: 0 0 0 2px #ef444455; }
+  .mc .lb { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); padding: 4px 8px; background: #0003; gap: 6px; }
+  .mc .lb .live { color: var(--bad); font-weight: 700; } .mc .lb .fin { color: var(--ok); }
+  .tr { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-left: 5px solid var(--c); font-size: 14px; }
+  .tr img { width: 20px; height: 20px; object-fit: contain; }
+  .tr .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tr.tbd .nm { color: var(--muted); font-style: italic; font-size: 12px; }
+  .tr .sc { font-variant-numeric: tabular-nums; font-size: 18px; min-width: 24px; text-align: right; }
+  .tr.win { background: #12301f; } .tr.win .nm, .tr.win .sc { font-weight: 800; color: #fff; }
+  .mc .ctl { display: flex; gap: 6px; padding: 6px 8px; flex-wrap: wrap; border-top: 1px solid var(--line); }
+  .mc .ctl button { padding: 4px 8px; font-size: 12px; }
+  .third { margin-top: 18px; width: 230px; }
+  .third h4 { margin: 0 0 6px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+  .seedrow { display: grid; grid-template-columns: 70px 1fr 1fr; gap: 6px; margin-bottom: 4px; align-items: center; }
+  .tc { border-top: 4px solid var(--c); margin-bottom: 10px; }
+  .tc .form { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; align-items: center; }
+  .tc img.lg { width: 48px; height: 48px; object-fit: contain; background: #0003; border-radius: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+  .chip { padding: 2px 4px 2px 8px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line); font-size: 12px; cursor: pointer; }
+  .chip.st { border-color: var(--accent); }
+  .chip button { padding: 0 6px; margin-left: 4px; }
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  dialog::backdrop { background: #080b13c9; }
+  dialog .form { display: grid; grid-template-columns: 140px 1fr; gap: 8px; align-items: center; margin: 10px 0; }
+  body.display { background: #0b0e14; overflow: hidden; }
+  body.display header.top, body.display .ctl, body.display .livebar, body.display .tabs, body.display #paneTeams { display: none !important; }
+  body.display main { padding: 20px; }
+  body.display .dtitle { display: block; }
+  .dtitle { display: none; font-size: 28px; font-weight: 800; text-transform: uppercase; margin-bottom: 14px; }
+  .tabs { flex-wrap: wrap; }
+  #slotList h3 { margin: 20px 0 6px; }
+  .slot { display: grid; grid-template-columns: minmax(140px, .75fr) minmax(220px, 1.4fr) minmax(160px, .7fr) auto; align-items: center; gap: 12px; padding: 8px; border-bottom: 1px solid var(--line); }
+  .slot.live { background: #3a1416; }
+  .slot .row { justify-content: flex-end; }
+  .court-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 14px; }
+  .court-tabs [aria-pressed=true] { border-color: var(--accent); background: var(--accent); color: #141414; }
+  .slot .won { color: var(--ok); }
+  .slot .source { display: block; font-size: 11px; font-weight: normal; }
+  .slot .pair { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
+  .slot .scoreline { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pool-tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 10px; margin: 10px 0 18px; }
+  .pool { padding: 10px; overflow-x: auto; }
+  .pool h3 { margin: 0 0 8px; }
+  .pool table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .pool th, .pool td { padding: 5px 4px; text-align: center; border-bottom: 1px solid var(--line); }
+  .pool th:nth-child(2), .pool td:nth-child(2) { text-align: left; }
+  .pool .qualifies { background: #123b2b; }
+  #autoTree .tree { min-width: max-content; }
+  #autoTree .round { width: 315px; }
+  #autoThird { max-width: 290px; margin: 10px 0 18px; }
+  #slotDlg { width: min(94vw, 560px); }
+  #slotDlg input, #slotDlg select { min-width: 0; }
+  .court-pick { display: grid; gap: 6px; min-width: 0; }
+  .court-pick[hidden], .court-pick [hidden] { display: none; }
+  @media (max-width: 850px) { .slot { grid-template-columns: 1fr 1.4fr; } }
+  @media (max-width: 480px) { .slot { grid-template-columns: 1fr; gap: 4px; } .slot .row { justify-content: flex-start; } }
+</style>
+</head>
+<body>
+<header class="top work-header">
+  <h1>🏆 ТУРНИРНАЯ СЕТКА</h1>
+  <span id="conn" class="conn"></span>
+  <span class="sp"></span>
+  <nav class="work-nav" aria-label="Рабочие страницы"><a href="/bracket.html" aria-current="page">Расписание</a><a href="/boxscore.html">Протокол</a></nav>
+</header>
+<main>
+  <div class="livebar" id="liveBar" hidden></div>
+  <div class="tabs"><button data-tab="schedule">Расписание</button><button data-tab="bracket">Сетка</button><button data-tab="teams">Команды турнира</button>
+    </div>
+  <section id="paneSchedule" hidden>
+    <div class="card">
+      <h2>Расписание матчей</h2>
+      <div id="courtTabs" class="court-tabs" aria-label="Корты"></div>
+      <div class="row"><button id="kbPreset">Загрузить пресет: Курчатов Баскет 12–13 дек</button><button id="slotAdd" class="primary">+ Матч / слот</button>
+      <label>День <select id="slotDay"><option value="">Все</option><option value="2026-12-12">12 дек</option><option value="2026-12-13">13 дек</option></select></label>
+      <input id="slotSearch" type="search" placeholder="Поиск: команда, время, этап…" aria-label="Поиск матчей">
+      <span id="slotCount" class="muted small"></span></div>
+      <div id="slotList"></div>
+    </div>
+  </section>
+  <section id="paneBracket">
+    <div class="dtitle" id="dTitle"></div>
+    <div class="ctl row"><a href="/bracket.html?view=display" target="_blank" rel="noopener">Открыть сетку на отдельном экране</a></div>
+    <section id="autoBracket" hidden>
+      <div class="row"><h2>Турнирная сетка</h2><label>Категория <select id="gridCategory"></select></label></div>
+      <div id="poolTables" class="pool-tables"></div>
+      <div id="autoTree" class="scroll"></div>
+      <div id="autoThird"></div>
+    </section>
+    <div class="scroll" id="scroll"><div id="tree"></div><div id="third"></div></div>
+    <p class="muted small" id="emptyHint" hidden>Сетка ещё не построена: добавьте команды на вкладке «Команды турнира» и нажмите «Построить сетку».</p>
+  </section>
+  <section id="paneTeams" hidden>
+    <div class="team-master">
+      <aside class="card"><h2>Команды турнира</h2><input id="teamSearch" type="search" placeholder="Поиск по названию" aria-label="Поиск по названию команды"><button class="primary" id="addTeam">+ Добавить команду</button><div class="team-list" id="teamList"></div></aside>
+      <div><div class="row team-toolbar" id="teamToolbar" hidden><button class="ok" id="applyTeam" hidden>Применить к текущему матчу на табло</button><button class="bad" id="deleteTeam">Удалить команду</button><span class="muted small save-state" id="teamSaveState" role="status"></span></div><div id="teamDetail"></div></div>
+    </div>
+    <details class="card" style="margin-top:14px">
+      <summary>Турнир · ручной посев и сетка</summary>
+      <div class="row">
+        <input id="tTitle" placeholder="Название турнира" style="width:300px">
+        <label>Команд в плей-офф <select id="tSize"><option>4</option><option>8</option><option>16</option></select></label>
+        <label><input type="checkbox" id="tThird"> матч за 3-е место</label>
+      </div>
+      <h3 style="margin-top:14px">Посев в пары первого раунда</h3>
+      <div id="seeds"></div>
+      <div class="row" style="margin-top:8px"><button id="draw">🎲 Жеребьёвка</button><button class="primary" id="build">Построить сетку</button></div>
+      <p class="small muted">Построение ручной сетки сбрасывает её результаты, не затрагивая расписание.</p>
+    </details>
+  </section>
+</main>
+<dialog id="dlg">
+  <h3 id="dlgTitle"></h3>
+  <div class="form"><label id="dlgA"></label><input id="dlgSA" type="number" min="0"><label id="dlgB"></label><input id="dlgSB" type="number" min="0"><label>Победитель</label><select id="dlgW"></select></div>
+  <div class="row"><button class="primary" id="dlgOk">Сохранить</button><button id="dlgCancel">Отмена</button></div>
+</dialog>
+<dialog id="slotDlg">
+  <form id="slotForm">
+  <h3 id="slotTitle">Матч расписания</h3>
+  <div class="form">
+    <label for="slotDate">Дата</label><input id="slotDate" name="date" type="date" required>
+    <label for="slotTime">Время</label><input id="slotTime" name="time" type="time" required>
+    <label for="slotStage">Этап / группа</label><input id="slotStage" name="label" maxlength="100" required>
+    <label for="slotGender">Категория</label><input id="slotGender" name="gender" list="slotCategories" maxlength="24" placeholder="М, Ж или другая"><datalist id="slotCategories"><option value="М"><option value="Ж"></datalist>
+    <label for="slotEdition">Оформление</label><select id="slotEdition" name="edition"><option value="kurchatov">Курчатов Баскет</option><option value="supercup">Суперкубок</option></select>
+    <label for="slotCourtSel">Корт</label><div class="court-pick"><select id="slotCourtSel"></select><input id="slotCourt" name="court" maxlength="100" placeholder="Название нового корта" aria-label="Название нового корта" hidden></div>
+    <label for="slotA">Команда 1</label><select id="slotA" name="aId"></select>
+    <label for="slotB">Команда 2</label><select id="slotB" name="bId"></select>
+    <span></span><button type="button" id="slotSwap" title="Поменять Команду 1 и Команду 2 местами">⇄ Поменять местами</button>
+    <label for="slotCeremony">Событие без игры</label><input id="slotCeremony" name="ceremony" type="checkbox">
+  </div>
+  <div class="row"><button class="primary">Сохранить</button><button id="slotCancel" type="button">Отмена</button></div>
+  </form>
+</dialog>
+<script src="/js/common.js"></script>
+<script src="/js/team-editor.js"></script>
+<script src="/js/bracket-tree.js"></script>
+<script src="/js/bracket-teams.js"></script>
+<script src="/js/bracket-schedule.js"></script>
+<script src="/js/bracket-pools.js"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+/* Общий редактор команды: Подготовка и справочник турнира. */
+.team-editor { --edit-focus: #4a8fe0; min-width: 0; border-top: 5px solid var(--team-color, var(--line)); }
+.team-editor :focus-visible, .roster-import :focus-visible { outline: 2px solid var(--edit-focus, #4a8fe0); outline-offset: 2px; }
+.team-editor .team-head { display: grid; grid-template-columns: 102px 1fr; gap: 14px; align-items: start; }
+.team-editor .team-fields { display: grid; grid-template-columns: minmax(100px, 150px) minmax(0, 1fr); gap: 6px 10px; align-items: center; }
+.team-editor .team-fields > label { color: var(--muted); font-size: 13px; }
+.team-editor .team-fields input:not([type=color]) { width: 100%; }
+.team-editor .team-fields input[type=color] { padding: 2px 3px; width: 42px; height: 32px; }
+.team-editor .media-col { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.team-editor .asset-button, .team-editor .asset-x { padding: 0; min-width: 0; border-color: var(--line); background: var(--panel2); line-height: 1; }
+.team-editor .asset-button { display: grid; place-items: center; overflow: hidden; width: 38px; height: 38px; border-radius: 6px; color: var(--muted); }
+.team-editor .asset-button img { width: 100%; height: 100%; object-fit: contain; }
+.team-editor .asset-button[data-media=logo] { width: 74px; height: 74px; font-size: 12px; }
+.team-editor .asset-button.drag-target { outline: 2px solid var(--accent); background: var(--panel); }
+.team-editor .asset-x { font-size: 14px; width: 20px; height: 20px; border-radius: 5px; }
+.team-editor .player-media { display: flex; gap: 2px; align-items: center; }
+.team-editor .roster-title { margin-top: 18px; margin-bottom: 5px; }
+.team-editor .roster-tools { margin-top: 10px; }
+.team-editor .roster-scroll { overflow-x: auto; }
+.team-editor .roster { width: 100%; min-width: 570px; }
+.team-editor .roster .n { width: 52px; }
+.team-editor .roster .h { width: 60px; }
+.team-editor .roster .p { width: 70px; }
+.team-editor .roster .lic { width: 75px; }
+.team-editor .roster td.x button { padding: 3px 8px; }
+.team-editor .roster tr.is-starter td { background: color-mix(in srgb, var(--ok) 13%, var(--panel)); }
+.team-editor .roster tr.is-starter td:first-child { border-left: 2px solid var(--ok); }
+.team-editor .quick-row td { padding-top: 10px; border-top: 1px solid var(--line); }
+.team-editor .quick-row input { width: 100%; }
+.team-editor .quick-help { margin-top: 6px; }
+.roster-import { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px; width: min(94vw, 680px); padding: 16px; }
+.roster-import::backdrop { background: #080b13c9; }
+.roster-import textarea { width: 100%; min-height: 135px; }
+.roster-import .preview { margin: 8px 0; max-height: 200px; overflow: auto; }
+.team-master { display: grid; grid-template-columns: minmax(220px, 275px) minmax(0, 1fr); gap: 14px; align-items: start; }
+.team-master aside { position: sticky; top: 10px; }
+.team-master aside input { width: 100%; margin: 0 0 8px; }
+.team-master #addTeam { width: 100%; }
+.team-list { display: grid; gap: 3px; max-height: min(59vh, 620px); overflow: auto; margin: 8px 0 0; }
+.team-list .team-pick { display: grid; grid-template-columns: 27px minmax(0, 1fr) max-content; gap: 6px; align-items: center; padding: 5px 6px; text-align: left; min-height: 35px; }
+.team-list .team-pick[aria-pressed=true] { border-color: var(--accent); background: var(--panel2); }
+.team-list .team-pick .team-name { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+.team-list .mini-team { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 6px; background: var(--mini, var(--line)); }
+.team-list .mini-team img { width: 100%; height: 100%; object-fit: contain; background: var(--panel); border-radius: 5px; }
+.team-list .count-ready { color: var(--ok); }
+.team-list .asset-icons { font-size: 11px; }
+.team-toolbar { margin-bottom: 8px; align-items: center; }
+.team-toolbar[hidden], .team-toolbar button[hidden] { display: none; }
+.team-toolbar .save-state { margin-left: auto; }
+.team-toolbar .save-state[data-error=true] { color: var(--bad); }
+@media (max-width: 820px) {
+  .team-master { grid-template-columns: minmax(0, 1fr); }
+  .team-master aside { position: static; }
+  .team-list { max-height: 240px; }
+}
+@media (max-width: 480px) {
+  .team-editor .team-head { grid-template-columns: 80px 1fr; gap: 8px; }
+  .team-editor .team-fields { grid-template-columns: minmax(0, 1fr); }
+}

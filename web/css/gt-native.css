@@ -1,0 +1,158 @@
+/* Общие экранные слоты нативных ТВ-плашек. Размеры в единицах холста 3840×2160. */
+@font-face { font-family: 'Adderley'; src: url(/assets/tablo/fonts/adderley_bold.otf) format('opentype'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'NonBureau'; src: url(/assets/tablo/fonts/NonBureau-Regular.otf) format('opentype'); font-weight: 400; font-display: swap; }
+#sc #kb-refview .reason, #sc #kb-groups .keys { font: 400 44px/1.15 'NonBureau', Arial, sans-serif; }
+#sc #kb-groups .keys { font-size: 30px; }
+#sc .fit { min-width: 0; }
+#sc .fit.multiline {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--lines, 2);
+  white-space: pre-line;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+/* Вводный титр: +30% относительно 826×469, центр титровой зоны. */
+#sc :is(#sc-intro, #kb-intro).scp {
+  left: 1383px; top: 775px; width: 1074px; height: 610px;
+  display: flex;
+}
+#sc #kb-intro.scp, #sc #kb-refview.scp, #sc #kb-groups.scp { transform: none; }
+#sc :is(#sc-intro, #kb-intro) .lt {
+  flex: 0 0 548px; background: var(--l); display: grid; place-items: center;
+}
+#sc :is(#sc-intro, #kb-intro) .lt i {
+  width: 309px; height: 354px; background: var(--o);
+  mask: url(/assets/sc/logo.png) center / contain no-repeat;
+  -webkit-mask: url(/assets/sc/logo.png) center / contain no-repeat;
+}
+#sc :is(#sc-intro, #kb-intro) .rt { flex: 1; position: relative; background: var(--o); }
+#sc :is(#sc-intro, #kb-intro) .city { position: absolute; left: 60px; right: 206px; top: 78px; font-size: 44px; }
+#sc-intro .rfb { right: 60px; top: 62px; width: 130px; height: 65px; }
+#sc :is(#sc-intro, #kb-intro) .ttl {
+  position: absolute; left: 60px; right: 48px; top: 192px; width: auto; max-height: 250px;
+  font-size: 52px; line-height: 1.27; --lines: 5;
+}
+#sc :is(#sc-intro, #kb-intro) .tg {
+  position: absolute; left: 60px; right: 245px; bottom: 56px; max-height: 100px;
+  font-size: 41px; line-height: 1.14;
+}
+#sc :is(#sc-intro, #kb-intro) .dt {
+  position: absolute; left: 294px; right: 48px; bottom: 58px; font-size: 49px; text-align: right;
+}
+#sc #kb-intro .lt i { background: #041d83; mask-image: url(/assets/kb/logo.png); -webkit-mask-image: url(/assets/kb/logo.png); }
+#sc #kb-intro .rt { background: linear-gradient(135deg, #0035c1, #001354); }
+#sc #kb-intro .city { right: 48px; }
+#sc :is(#kb-intro, #kb-refview, #kb-groups) :is(.h, .r, .n) { font-family: inherit; }
+
+/* Просмотр: классическая эфирная позиция — по центру снизу (на 1920×1080 отступ ≈58 px = 116 ед. холста).
+   Ширина по содержимому: одна строка «СУДЕЙСКИЙ ПРОСМОТР» не оставляет пустого хвоста. translate (а не transform) — чтобы не мешать слоям анимации. */
+#sc :is(#sc-refview, #kb-refview).scp {
+  left: 50%; right: auto; top: auto; bottom: 116px; translate: -50% 0;
+  width: max-content; min-width: 0; max-width: 1400px; height: auto; background: none;
+}
+/* цифры не режутся многоточием никогда: клип, а ширину обеспечивает подгонка кегля */
+#sc .fit.nf, #sc .kbp .fit.nf { text-overflow: clip; }
+#sc .review {
+  display: grid; grid-template-columns: 184px max-content auto; align-items: stretch;
+  height: 184px; background: #18191c; color: #fff;
+}
+#sc .review .logo { height: 184px; width: 184px; }
+#sc .review .copy {
+  align-self: center; width: max-content; min-width: 920px; max-width: 1720px;
+  padding: 0 72px; box-sizing: border-box; white-space: nowrap;
+}
+#sc .review .h { font-size: 76px; line-height: 1.1; white-space: nowrap; overflow: visible; }
+#sc .review .reason { margin-top: 6px; font-size: 44px; line-height: 1.15; color: var(--l); white-space: nowrap; max-width: 1600px; }
+#sc .review .copy:has(.reason) .h { font-size: 64px; }
+#sc .review-photo { width: 245px; height: 184px; object-fit: cover; object-position: center 20%; }
+#sc #kb-refview .review { background: #001354; }
+#sc #kb-refview .review .logo { background: #0035c1 url(/assets/kb/logo.png) center / auto 68% no-repeat; }
+#sc #kb-groups.scp { width: 1580px; --o: #fff; }
+#sc #kb-groups .gh { color: #fff; background: #0040df; }
+#sc #kb-groups .gh b, #sc #kb-groups .gr, #sc #kb-groups .data .keys { background: #000e49; }
+#sc #kb-groups .gl { background: #002aa0; }
+#sc #kb-groups .gl.e { background: #0036b0; }
+
+/* Слоты, где два или больше независимых значения делят одну подложку. */
+#sc-bug .nm { padding-right: 18px; }
+#sc-bug .clk .s { width: 110px; padding-inline: 8px; }
+#sc-rosters2 .hd, #sc-rosters2 .li { gap: 20px; }
+#sc-rosters2 .hd .c { flex: 0 1 36%; text-align: right; }
+#sc-rosters2 .li .num { flex: 0 0 100px; text-align: right; }
+#sc-rosters2 .mid .st { height: 118px; padding: 8px 10px; line-height: 1.24; --lines: 3; }
+#sc-rosters2 .mid .logo { top: 118px; }
+#sc-roster1 .tab { max-width: 100%; }
+#sc-roster1 .grid .nm { display: block; padding: 0 26px; line-height: 116px; }
+#sc-schedule .rw .t { display: grid; grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr); padding: 0 22px; }
+#sc-schedule .rw .t span:first-child { text-align: right; }
+#sc-schedule .rw .t i { margin: 0; text-align: center; }
+#sc-schedule .rw .v { min-width: 0; padding-inline: 12px; }
+#sc-schedule .rw .v > * { max-width: 100%; }
+#sc-schedule .hd { gap: 24px; }
+#sc-schedule .hd .y { flex: 0 1 26%; text-align: right; }
+#sc-schedule :is(.sub, .band) > span:first-child { flex: 1; padding-right: 16px; }
+#sc-schedule .stage { left: 256px; right: 0; top: -62px; width: auto; height: 62px; }
+#sc-schedule .stage span { inset: 0; transform: none; line-height: 62px; padding-inline: 24px; }
+#sc-result .lb { padding-inline: 16px; }
+#sc-result .sd { gap: 20px; }
+#sc-result .sd .ct { flex: 0 1 190px; text-align: center; line-height: 1.15; }
+#sc-result .ft { left: 408px; width: 900px; gap: 20px; background: var(--l); }
+#sc-result .ft .fixture-meta { flex: 0 1 32%; margin: 0; text-align: right; }
+#sc-persona .mn .nm, #sc-persona .bt > * { padding-right: 16px; }
+#sc-persona .mn .nu { flex: 0 0 196px; }
+#sc-persona .bt .rl { flex: 0 0 46%; }
+#sc-persona .bt .m { flex: 0 0 24%; }
+#sc-persona .bt .e { flex: 1; }
+#sc-timer .bt .lb { right: 315px; top: 28px; line-height: 1.27; }
+#sc-timer .bt .lb2 { width: 386px; }
+#sc-timer .bt .gd { left: 442px; right: 310px; text-align: right; color: #a8291b; }
+#sc-timer .tr .nn, #sc-timer .tr .cc { padding-right: 12px; }
+#sc-timer .tr .nn { line-height: 1.27; }
+#sc :is(#sc-groups, #kb-groups) .gh span { flex: 1; padding-right: 10px; }
+#sc :is(#sc-groups, #kb-groups) .gh b { flex: 0 0 62px; }
+#sc :is(#sc-groups, #kb-groups) .data .gl i { flex-basis: 44px; }
+#sc :is(#sc-groups, #kb-groups) .data .gl i:nth-of-type(4) { flex-basis: 54px; }
+#sc :is(#sc-groups, #kb-groups) .data .gl i:nth-of-type(5) { flex-basis: 68px; }
+#sc :is(#sc-groups, #kb-groups) .gl .r, #sc-standings .sl .r { padding-right: 12px; }
+#sc-standings .sh { max-width: 100%; }
+#sc-standings .sh > * { flex: 0 1 auto; min-width: 0; }
+#sc-standings .sh b { padding-right: 32px; }
+
+#kb-bug .tm b { width: 455px; }
+#kb-bug .tm em { width: 190px; }
+#kb-result .lb b { padding-inline: 24px; }
+#kb-result .wg.final b { width: 493px; }
+#kb-result .wg.L.final b { left: 30px; }
+#kb-result .wg.R.final b { left: 240px; }
+#kb-result .wg strong { width: 176px; text-align: center; }
+#kb-result .wh .ct.L { left: 128px; }
+#kb-result .wh .ct.R { left: 1278px; }
+#kb-result .wh .sg { left: 648px; width: 610px; padding: 0 14px; }
+#kb-result .wh { background: #fff; }
+/* Контраст по краям букв даже на светлых деталях фирменных текстур. */
+#kb-result .wg :is(b, strong), #kb-judges .hd b, #kb-schedule .hd b, #kb-persona .pn b {
+  text-shadow: 0 2px 6px #000b;
+}
+#kb-schedule .rw .m { gap: 16px; }
+#kb-schedule .rw .m b { width: 107px; text-align: center; }
+#kb-schedule .rw .m .tmv, #kb-schedule .rw .m small { width: 100%; text-align: center; }
+#kb-schedule .rw .m s { flex: 0 0 58px; }
+#kb-rosters2 .pill b { padding-inline: 20px; }
+
+/* ---- Без обрезаний: цифры целиком, слова не рвутся посреди ---- */
+#sc-bug .clk .s { width: auto; min-width: 110px; padding-inline: 14px; }
+#sc-rosters2 .li .num { flex: 0 0 128px; }
+#sc-result .lb { color: #fff; }
+#sc-result .sd .ct { flex: 0 1 240px; }
+#sc :is(#sc-intro, #kb-intro) .city, #sc-result .sd .ct, #sc-rosters2 .mid .st, #sc-roster1 .tab { overflow-wrap: normal; word-break: normal; }
+#sc :is(#sc-intro, #kb-intro) .city { max-height: 112px; line-height: 1.15; --lines: 2; }
+/* теги и дата — две отдельные строки внизу правой части: дата целиком, без «…» */
+#sc :is(#sc-intro, #kb-intro) .tg { left: 60px; right: 48px; bottom: 122px; max-height: 56px; }
+#sc :is(#sc-intro, #kb-intro) .dt { left: 60px; right: 48px; bottom: 52px; text-align: right; }
+/* таблицы групп: короткие заголовки И В П З Пр +/− с ровными колонками */
+#sc :is(#sc-groups, #kb-groups) .data .gl i { flex: 0 0 46px; padding-inline: 2px; text-overflow: clip; }
+#sc :is(#sc-groups, #kb-groups) .data .gl i:nth-of-type(4) { flex-basis: 52px; }
+#sc :is(#sc-groups, #kb-groups) .data .gl i:nth-of-type(5) { flex-basis: 60px; }
+#sc :is(#sc-groups, #kb-groups) .data .gl i:nth-of-type(6) { flex-basis: 78px; }

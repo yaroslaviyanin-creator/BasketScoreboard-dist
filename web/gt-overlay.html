@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<title>GTZIP · вывод OBS</title>
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/gtzip.css">
+<link rel="stylesheet" href="/css/sc-a.css">
+<link rel="stylesheet" href="/css/sc-b.css">
+<link rel="stylesheet" href="/css/sc-c.css">
+<link rel="stylesheet" href="/css/sc-d.css">
+<link rel="stylesheet" href="/css/kb.css">
+<link rel="stylesheet" href="/css/sc-anim.css">
+<link rel="stylesheet" href="/css/gt-native.css">
+<style>
+  /* vMix / OBS Browser Source: прозрачный фон, без полос прокрутки; плашки масштабируются под 1920×1080 и 3840×2160 */
+  html,body { margin:0; background:transparent !important; overflow:hidden; width:100%; height:100%; }
+  html.offline body { opacity:1; }   /* при обрыве связи последний кадр остаётся; BS.connect переподключается раз в секунду */
+  #sc { z-index:5; }
+  #view { width:100vw; height:100vh; }
+  .gt-slot { position:absolute; inset:0; }
+</style>
+<div class="gt-view" id="view"></div>
+<div id="sc"></div>
+<script src="/js/common.js"></script>
+<script src="/js/gt-stage.js"></script>
+<script src="/js/sc-plates.js"></script>
+<script src="/js/sc-anim.js"></script>
+<script src="/js/sc-plates3.js"></script>
+<script src="/js/sc-plates2.js"></script>
+<script src="/js/kb-plates.js"></script>
+<script src="/js/sc-render.js"></script>
+<script>
+const view = document.querySelector("#view");
+const slots = new Map();
+let state, derived;
+new ResizeObserver(() => slots.forEach(item => item.stage?.fit())).observe(view);
+if (document.fonts) {
+  const refit = () => slots.forEach(item => item.stage?.refitText());
+  document.fonts.ready.then(refit);
+  document.fonts.addEventListener('loadingdone', refit);
+}
+
+async function load(id, item, animate) {
+  const ticket = ++item.ticket;
+  try {
+    const doc = await GT.request("/" + id);
+    if (slots.get(id) !== item || item.ticket !== ticket || !item.live) return;
+    item.stage?.reset();
+    item.stage = GT.mount(item.slot, doc);
+    item.stage.fit();
+    item.stage.update(GT.values(state, derived, id));
+    if (animate) {
+      await item.stage.play("in");
+      if (item.ticket === ticket && item.live) item.stage.reset();
+    }
+  } catch (error) {
+    console.error(error);
+    if (item.ticket === ticket) {
+      item.revision = null;
+      setTimeout(() => { if (slots.get(id) === item && item.live && item.ticket === ticket) sync(); }, 1500);
+    }
+  }
+}
+async function remove(id, item) {
+  item.live = false;
+  const ticket = ++item.ticket;
+  if (item.stage) await item.stage.play("out");
+  if (item.ticket !== ticket) return;
+  item.stage?.reset();
+  item.slot.remove();
+  slots.delete(id);
+}
+function sync() {
+  const ids = GT.liveIds(state.graphics);
+  for (const [id, item] of slots) if (item.live && !ids.includes(id)) remove(id, item);
+  for (const id of ids) {
+    const revision = state.graphics.gtzipRevisions?.[id] ?? 0;
+    let item = slots.get(id);
+    if (item?.live && item.revision === revision) continue;
+    const animate = !item?.live || !item.stage;
+    if (!item) {
+      const slot = document.createElement("div");
+      slot.className = "gt-slot";
+      slot.dataset.template = id;
+      item = {slot, ticket: 0};
+      slots.set(id, item);
+    }
+    if (!item.live) view.append(item.slot);
+    item.live = true;
+    item.revision = revision;
+    load(id, item, animate);
+  }
+}
+BS.connect((s, d) => { state = s; derived = d; sync(); SC.render(s, d); });
+setInterval(() => {
+  slots.forEach((item, id) => item.stage?.update(GT.values(state, derived, id)));
+  if (state && derived) SC.render(state, derived);   // часы и таймер перерыва тикают без новых событий
+}, 80);
+</script>
+</html>

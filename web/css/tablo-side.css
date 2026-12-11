@@ -1,0 +1,126 @@
+/* Боковое табло 1280x256: сцены «очки», «статистика игрока», «замена». Координаты взяты из PSD (папка «Табло»). */
+#side .bg { left: 0; top: 0; width: 1280px; height: 256px; }
+#side .frame { left: 0; top: 0; width: 348px; height: 256px; pointer-events: none; }
+/* Анимация сцен: косая шторка на корне сцены (clip-path), внутри слои едут по transform/opacity.
+   Корень сцены клипает всё, поэтому ни фото, ни текст не выходят за кадр 1280×256 и не залезают за маску.
+   IN: шторка 0–340 мс, слои 110–520 мс. OUT: слои 0–180 мс, шторка 120–420 мс (уходит вправо). */
+#side .scene { --ease: cubic-bezier(.22, 1, .36, 1); position: absolute; inset: 0; z-index: 10; visibility: hidden; overflow: hidden; background: #000; opacity: 1; transition: none;
+  clip-path: polygon(0 0, 0 0, -8% 100%, -8% 100%); }
+#side .scene.is-mounted { visibility: visible; }
+#side .scene.is-mounted.is-visible { clip-path: polygon(0 0, 108% 0, 100% 100%, -8% 100%); transition: clip-path 340ms cubic-bezier(.16, 1, .3, 1); }
+#side .scene.is-mounted.is-leaving { clip-path: polygon(108% 0, 108% 0, 100% 100%, 100% 100%); transition: clip-path 300ms cubic-bezier(.65, 0, .35, 1) 120ms; }
+
+/* слои: исходное положение → none при входе; при выходе быстро гаснут и чуть смещаются */
+#side .scene .tx, #side .scene .pin { opacity: 0; transform: translate3d(var(--fx, 0px), var(--fy, 22px), 0) scale(var(--fs, 1)); will-change: transform, opacity; }
+#side .scene.is-visible .tx, #side .scene.is-visible .pin { opacity: 1; transform: none;
+  transition: opacity var(--d, 300ms) var(--ease) var(--dl, 200ms), transform var(--d, 300ms) var(--ease) var(--dl, 200ms); }
+#side .scene.is-leaving .tx, #side .scene.is-leaving .pin { opacity: 0; transform: translate3d(var(--ox, 0px), var(--oy, -10px), 0);
+  transition: opacity 160ms cubic-bezier(.4, 0, .2, 1), transform 180ms cubic-bezier(.4, 0, .2, 1); }
+
+/* очки: фото снизу → счёт «панчем» → номер и фамилия → «очки за игру» */
+#s-pts .pin { --fy: 42px; --dl: 110ms; --d: 310ms; }
+#s-pts .plus { --fy: 16px; --fs: .84; --dl: 150ms; --d: 300ms; --ease: cubic-bezier(.34, 1.35, .5, 1); --oy: -6px; }
+#s-pts .pl-num, #s-pts .pl-name { --dl: 220ms; --d: 280ms; }
+#s-pts .pl-lbl, #s-pts .pl-val { --dl: 280ms; --d: 280ms; --fy: 26px; }
+/* статистика: фото → номер и фамилия → четыре колонки волной слева направо */
+#s-st .pin { --fy: 42px; --dl: 110ms; --d: 310ms; }
+#s-st .num, #s-st .name { --dl: 170ms; --d: 270ms; }
+#s-st .lb, #s-st .vl { --fy: 18px; --d: 250ms; --dl: calc(220ms + (var(--i, 2) - 2) * 45ms); }
+/* замена: уходящий игрок слева, выходящий справа, «Замена» появляется по центру */
+#s-sub .ph-l .pin, #s-sub .l-num, #s-sub .l-name { --fx: -28px; --fy: 0px; --ox: -16px; --oy: 0px; --dl: 120ms; --d: 320ms; }
+#s-sub .ph-r .pin, #s-sub .r-num, #s-sub .r-name { --fx: 28px; --fy: 0px; --ox: 16px; --oy: 0px; --dl: 180ms; --d: 320ms; }
+#s-sub .word { --fy: 0px; --fs: .75; --dl: 200ms; --d: 260ms; --oy: 0px; }
+
+/* Окна фото: одни и те же координаты в обеих темах (по слоям «Фото» в PSD). Окно .photo занимает всё левое крыло (x 0–560) или правое (x 794–1280)
+   и ограничено косым краем панели: диагональ идёт под ≈10,6° (x = x0 − 0,1875·y), верхняя и нижняя точки — переменные сцены.
+   Рамка-маска (.frame) лежит поверх и сама срезает дуги слева; фон справа от диагонали фото не перекрывает.
+   Человек стоит в «окне портрета» --sx/--sw (растровый слой «Цвет и сочность» в PSD): там сидит PNG-вырезка и заглушка. */
+#side .photo { position: absolute; top: 0; height: 256px; overflow: hidden; }
+#side .photo .pin { position: absolute; inset: 0; }
+#side .ph-l { left: 0; width: 560px; clip-path: polygon(0 0, var(--dt) 0, var(--db) 100%, 0 100%); }
+#side .ph-r { left: 794px; width: 486px; clip-path: polygon(var(--rt) 0, 100% 0, 100% 100%, var(--rb) 100%); }
+#s-pts { --dt: 550px; --db: 502px; --sx: 176px; --sw: 295px; }
+#s-st { --dt: 557px; --db: 509px; --sx: 155px; --sw: 309px; }
+#s-sub { --dt: 478px; --db: 430px; --sx: 129px; --sw: 263px; --rt: 54px; --rb: 6px; --rsx: 131px; --rsw: 261px; }
+/* класс .cut (прозрачная вырезка) или .rect (обычное фото) ставит __ph() из tablo-side.js после загрузки; до этого картинка скрыта */
+#side .photo img { position: absolute; display: block; visibility: hidden; }
+#side .photo img.cut, #side .photo img.rect { visibility: visible; }
+/* вырезка: от низа кадра, голова целиком, без обрезки */
+#side .photo img.cut { left: var(--sx); width: var(--sw); top: 22px; height: 234px; object-fit: contain; object-position: 50% 100%; }
+#side .ph-r img.cut { left: var(--rsx); width: var(--rsw); }
+/* обычное фото: от окна портрета до диагонали (диагональ режет его по углу дизайна), голова в кадре, левый край плавно гаснет */
+#side .ph-l img.rect { left: var(--sx); top: 0; width: calc(var(--dt) - var(--sx)); height: 256px; object-fit: cover; object-position: 50% 12%;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 64px); mask-image: linear-gradient(90deg, transparent 0, #000 64px); }
+#side .ph-r img.rect { left: 0; top: 0; width: 100%; height: 256px; object-fit: cover; object-position: 50% 12%; }
+#side .photo .ini { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 150px; opacity: .35; }
+
+/* цифры: компенсация сдвига строки (центр рисунка цифр выше центра строки на .15em) */
+.dg { padding-top: .3em; }
+.ln { text-transform: uppercase; flex-direction: column; line-height: .98; align-items: flex-start; }
+.ln.rt { align-items: flex-end; }
+#side .ln { line-height: 1.05; max-width: calc(100% - var(--name-left) - 24px); }
+#side .ln > span { flex: 0 0 auto; max-width: 100%; }
+.sm { font-family: 'Adderley', 'Bahnschrift', 'DIN Condensed', 'Arial Narrow', Arial, sans-serif; font-weight: 700; letter-spacing: 0; text-transform: uppercase; }
+
+/* очки */
+/* Сетка сцены «очки» (по пикселям фона, обе темы): линия-разделитель правой панели y 127–130, панель x 970–1255,
+   диагональ левого края панели x≈512–542. Три непересекающиеся зоны:
+   центр x 565–950 (счёт +NN), справа сверху (номер + ФИО) и справа снизу (подпись + очки), колонка x 984–1241. */
+#s-pts .plus { left: 565px; top: 20px; width: 385px; height: 216px; font-size: 230px; }   /* TFit ужимает по ширине зоны */
+#s-pts .pts-top, #s-pts .pts-bot { position: absolute; left: 984px; width: 257px; display: flex; gap: 14px; }
+#s-pts .pts-top { top: 20px; height: 100px; align-items: center; }
+#s-pts .pts-bot { top: 142px; height: 94px; align-items: flex-end; gap: 16px; }
+#s-pts .pts-top .tx, #s-pts .pts-bot .tx { position: relative; }
+/* .dg по умолчанию сдвигает цифры вниз на .3em (подобрано под Adderley); тут компенсация точнее: ink-центры цифр и текста на одной оси.
+   В теме Суперкубок (Fonema-Bold) компенсация обнуляется правилом tablo-super.css. */
+#s-pts .plus { padding-top: .2em; }
+#s-pts .pl-num { flex: 0 1 auto; max-width: 128px; min-width: 0; height: 90px; font-size: 92px; justify-content: flex-start; padding-top: .09em; }
+#s-pts .pl-name { --name-left: 0px; flex: 1 1 0; min-width: 0; max-width: none; height: 90px; font-size: 43px; }
+#s-pts .pl-lbl { flex: 0 0 auto; height: 66px; font-size: 27px; letter-spacing: .08em; line-height: 1.15; justify-content: flex-end; text-align: left; align-items: flex-start; }
+#s-pts .pl-val { flex: 0 1 auto; min-width: 0; max-width: 118px; height: 72px; font-size: 80px; justify-content: flex-end; margin-bottom: var(--val-mb, 9px); }   /* низ цифр на одной линии с подписью */
+#s-pts .pl-name > span { white-space: normal; text-align: left; }   /* двойная фамилия переносится по дефису */
+
+/* статистика */
+/* Сетка сцены «статистика» (по пикселям фона): правая панель x 598–1255, линия-разделитель y 146–147.
+   Сверху (y 12–140): номер + ФИО. Снизу (y 156–236): четыре колонки «подпись над значением», разнесены по ширине x 600–1241.
+   Размер подписей общий и считается по реальной ширине шрифта (fitStatsRow в tablo-side.js). */
+#s-st .st-top, #s-st .st-cols { position: absolute; left: 600px; width: 641px; display: flex; }
+#s-st .st-top { top: 12px; height: 128px; align-items: center; gap: 22px; }
+/* Вертикальная калибровка по ink-замерам: у Adderley (Курчатов) цифры и капитель сидят ниже геометрического центра строки, у Fonema-Bold нет. */
+#s-st { --st-cols-top: 157px; --st-gap: 9px; --num-dy: 14px; --name-dy: 6px; }
+#s-st .st-cols { top: var(--st-cols-top); height: 80px; justify-content: space-between; align-items: flex-start; }
+#s-st .st-col { display: flex; flex-direction: column; align-items: center; gap: var(--st-gap, 9px); }   /* подпись и значение по центру колонки: «01 00» больше не слипаются */
+#s-st .st-top .tx, #s-st .st-col .tx { position: relative; }
+#s-st .num { flex: 0 1 auto; max-width: 170px; min-width: 0; height: 120px; font-size: 140px; justify-content: flex-start; padding-top: 0; top: var(--num-dy); }
+#s-st .name { --name-left: 0px; flex: 1 1 0; min-width: 0; max-width: none; height: 120px; font-size: 65px; top: var(--name-dy); }
+#s-st .vl { padding-top: 0; }
+#s-st .name > span { white-space: normal; text-align: left; }
+#s-st .name, #s-pts .pl-name { line-height: 1.14; }   /* строки ФИО не касаются ink-боксами (Й, Д с выносными элементами) */
+#s-st .lb { height: 22px; font-size: 24px; justify-content: center; }
+#s-st .vl { height: 52px; font-size: 70px; justify-content: center; }
+
+/* замена */
+#s-sub .l-num { left: 498px; top: 180px; width: 64px; height: 51px; font-size: 70px; justify-content: flex-start; }
+#s-sub .l-name { --name-left: 564px; left: var(--name-left); top: 183px; width: 200px; height: 56px; font-size: 31px; }
+#s-sub .r-num { left: 727px; top: 19px; width: 64px; height: 51px; font-size: 70px; justify-content: flex-start; }
+#s-sub .r-name { --name-left: 520px; left: var(--name-left); top: 22px; width: 194px; height: 56px; font-size: 30px; align-items: flex-end; }
+#s-sub .word { left: 540px; top: 121px; width: 200px; height: 19px; font-size: 26px; }
+#s-sub .ph-l, #s-sub .ph-r { }
+
+#side #idle { position: absolute; inset: 0; z-index: 1; opacity: 1; display: block; }
+#side #idle video { position: absolute; inset: 0; z-index: 1; opacity: 1; display: block; width: 100%; height: 100%; object-fit: cover; }
+#side #idle video.on-top { z-index: 2; }
+#side #idle[data-poster]::after { content: ''; position: absolute; inset: 0; z-index: 3; background: url(/assets/tablo/loop/side-idle-cup.jpg) center / cover no-repeat; }
+#side #idle[data-poster=super]::after { background-image: url(/assets/tablo/loop/side-idle-super.jpg); }
+#side-off { position: absolute; inset: 0; z-index: 20; background: #000; }
+
+
+
+/* Портрет игрока: из points/stats/sub_bg.png убран запечённый портрет-заглушка (assets/tablo/clean/), поэтому чужое лицо
+   не просвечивает ни без фото, ни при PNG с прозрачным фоном. Без фото — заглушка «логотип команды + номер». */
+#side .photo .stub { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; gap: 12px; min-width: 126px; height: 112px; padding: 0 18px; border-radius: 24px; background: rgba(8, 12, 24, .9); border: 2px solid rgba(255, 255, 255, .8); }
+#side .photo .stub img.tl { position: static; width: 58px; height: 58px; object-fit: contain; }
+#side .photo .stub b { font-family: 'Adderley', 'Bahnschrift', 'Arial Narrow', Arial, sans-serif; font-size: 82px; line-height: 1; color: #fff; }
+/* заглушка стоит по центру окна портрета, а не окна фото */
+#side .ph-l .stub { left: calc(var(--sx) + var(--sw) / 2); }
+#side .ph-r .stub { left: calc(var(--rsx) + var(--rsw) / 2); }

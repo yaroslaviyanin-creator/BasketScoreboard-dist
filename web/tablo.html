@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang='ru'>
+<head>
+<meta charset='utf-8'>
+<title>Табло 3x3 (новая графика)</title>
+<link rel='stylesheet' href='/css/fonts.css'>
+<link rel='stylesheet' href='/css/tablo.css'>
+<link rel='stylesheet' href='/css/tablo-super.css'>
+<script>if (/[?&]mask=1(&|$)/.test(location.search)) document.documentElement.classList.add('mask');</script>
+</head>
+<body>
+<div id='board' class='tbstage'><div class='inner'>
+  <img class='bg' src='/assets/tablo/board_bg.png' alt=''>
+  <img id='plate' class='plate' src='/assets/tablo/board_shot_plate.png' alt=''>
+  <div id='lbl-time' class='tx lbl'>Время</div>
+  <div id='clock' class='tx'>10:00</div>
+  <div id='lbl-shot' class='tx lbl'>время на атаку</div>
+  <div id='shot' class='tx'>24</div>
+  <div id='nm-home' class='tx nm home'></div>
+  <div id='sc-home' class='tx score home'><span class='cur'>0</span></div>
+  <div class='tx lbl fl home'>Фолы</div><div id='fv-home' class='tx fv home'>0</div>
+  <div id='nm-away' class='tx nm away'></div>
+  <div id='sc-away' class='tx score away'><span class='cur'>0</span></div>
+  <div class='tx lbl fl away'>Фолы</div><div id='fv-away' class='tx fv away'>0</div>
+  <img class='frame' src='/assets/tablo/board_mask.png' alt=''>
+  <div id='fx'></div>
+</div></div>
+<div id='hint'>Двойной клик — во весь экран (F11)</div>
+<script src='/js/common.js'></script>
+<script src='/js/tablo-fit.js'></script>
+<script src='/js/tablo-board.js'></script>
+</body>
+</html>

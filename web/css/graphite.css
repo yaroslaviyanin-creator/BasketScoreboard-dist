@@ -1,0 +1,134 @@
+/* Стиль «Графит» для пультов судьи 1, судьи 2 и титровальщика.
+   Только оформление: разметка, id и скрипты страниц не менялись.
+   Подключается последним, чтобы перекрыть control.css и стили страниц.
+   Откат: удалите строку <link ... graphite.css> со страницы или верните файл из backup-design/. */
+@font-face { font-family: 'Adderley'; src: url(/assets/tablo/fonts/adderley_bold.otf) format('opentype'); font-weight: 700; }
+
+:root {
+  --bg: #1b1d22; --panel: #23262d; --panel2: #2c3039; --line: #343944;
+  --text: #d5d9e0; --muted: #9aa0ab; --dim: #5d6370;
+  --accent: #e8b25c; --ok: #4caf6a; --bad: #d95c5c; --warn: #e8b25c;
+  --go: #3f7d5a; --halt: #8a3a3a; --blue: #4a8fe0;
+  --home: #4caf6a; --away: #4a8fe0;
+  --r: 14px;
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+}
+html, body { background: var(--bg); color: var(--text); }
+
+/* ---- кнопки */
+button {
+  background: var(--panel2); border: 1px solid transparent; border-radius: var(--r); color: var(--text);
+  padding: 10px 14px; transition: background .12s, transform .06s, box-shadow .12s;
+}
+button:hover { background: #363c49; }
+button:active { transform: scale(.97); }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--blue); outline-offset: 2px;
+}
+button.primary, button.on { background: var(--accent); border-color: var(--accent); color: #1b1d22; }
+button.ok { background: var(--go); border-color: var(--go); color: #fff; }
+button.bad { background: var(--halt); border-color: var(--halt); color: #fff; }
+
+input, select, textarea { background: #14161a; border: 1px solid var(--line); border-radius: 10px; color: var(--text); }
+input:focus, select:focus, textarea:focus { border-color: var(--blue); }
+
+/* ---- шапка */
+header.top { background: #14161a; border-bottom: 1px solid var(--line); padding: 10px 18px; }
+header.top h1 { font-size: 15px; letter-spacing: .08em; color: var(--text); }
+header.top nav a { color: var(--muted); padding: 6px 10px; border-radius: 10px; margin-left: 4px; }
+header.top nav a:hover { background: var(--panel2); color: var(--text); }
+.conn.ok { color: var(--ok); }
+
+/* ---- карточки */
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; }
+.card h2, .card h3 { color: var(--muted); letter-spacing: .08em; }
+.kbd { background: #14161a; border-color: var(--line); color: var(--muted); }
+.log .it { border-bottom-color: #2a2e37; }
+.log .it.hl { background: var(--panel2); }
+
+/* =========================== СУДЬЯ 1 (timer.html) =========================== */
+.big { background: #14161a; }
+.big .lbl { color: var(--muted); letter-spacing: .14em; }
+.big .val { font-family: 'Adderley', 'Inter', sans-serif; font-weight: 700; letter-spacing: 0; }
+.big.run .val { color: #fff; }
+.big.stop .val { color: #fff; }
+.big.run { box-shadow: inset 0 0 0 2px var(--go); }
+.shot .val { color: var(--accent) !important; }
+.shot.zero .val { color: #fff !important; }
+.shot.off .val { color: var(--dim) !important; }
+.startbtn { border-radius: var(--r); letter-spacing: .1em; border: 0; color: #fff; }
+.startbtn.go { background: var(--go); border: 0; }
+.startbtn.go:hover { background: #49906a; }
+.startbtn.halt { background: var(--halt); border: 0; }
+.startbtn.halt:hover { background: #9c4545; }
+.btns button { background: var(--panel2); border: 0; }
+.btns button small { color: var(--muted); }
+.shotbtns button { background: #3b3326 !important; border: 0 !important; color: var(--accent); font-family: 'Adderley', 'Inter', sans-serif; }
+.periodbox .p { font-size: 28px; }
+.periodbox button { width: 48px; padding: 8px 0; }
+.score .n { font-family: 'Adderley', 'Inter', sans-serif; font-weight: 700; color: #fff; }
+.score .nm { font-size: 20px; }
+.bonus { color: var(--accent); }
+.arrow button { background: #23262d; border: 1px solid var(--line); }
+.arrow button.on { background: var(--accent); color: #1b1d22; border-color: var(--accent); }
+.clock-tools summary { color: var(--muted); }
+.ocr.ok { background: #1f3a2a; color: var(--ok); }
+.ocr.warn { background: #3b3326; color: var(--accent); }
+.ocr.bad { background: #3d2626; color: var(--bad); }
+#srcTxt.on, #srcInt.on { background: var(--accent); border-color: var(--accent); color: #1b1d22; }
+#tBanner:not([hidden]) { background: #1f3a2a; border-bottom-color: var(--go); }
+.win { color: var(--accent); }
+
+/* =========================== СУДЬЯ 2 (stats.html) =========================== */
+.team { border-top: 0; position: relative; overflow: hidden; }
+.team::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--c); }
+.team.active { box-shadow: 0 0 0 2px var(--c); }
+.team .head { padding-top: 6px; }
+.team .head .nm { font-size: 19px; }
+.team .head .sc { font-family: 'Adderley', 'Inter', sans-serif; font-weight: 700; font-size: 46px; color: #fff; }
+.team .sub .bonus { color: var(--accent); }
+.sect { color: var(--muted); }
+.sect .cnt.warn { color: var(--accent); }
+.tile { background: var(--panel2); border: 2px solid transparent; border-radius: var(--r); min-height: 50px; }
+.tile:hover { background: #363c49; }
+.tile .num { font-family: 'Adderley', 'Inter', sans-serif; font-weight: 700; font-size: 28px; }
+.tile .pf i { background: #3d4350; }
+.tile .pf i.f { background: var(--accent); }
+.tile.f4 .pf i.f { background: #e0883a; }
+.tile.out { background: #33252a; }
+.tile.court { background: #2b3a55; }
+.tile.pendout { background: #3b3326; outline-color: var(--accent); }
+.tile.pendout .sw { background: #4a3f2c; border-color: var(--accent); }
+.tile.sel { background: #3b3326; border-color: var(--accent); }
+.tile.court .sw { background: #2f6a4a; border-color: var(--go); }
+#subBar { background: #2c2619; border: 1px solid var(--accent); border-radius: var(--r); }
+.center .selbox { background: #14161a; border-radius: var(--r); border-left-width: 6px; }
+.center .selbox .n { font-family: 'Adderley', 'Inter', sans-serif; font-weight: 700; font-size: 40px; }
+.acts button { border: 0; border-radius: var(--r); background: var(--panel2); }
+.acts button small { color: var(--muted); }
+.acts .made { background: #34405a; color: #fff; font-family: 'Adderley', 'Inter', sans-serif; font-size: 21px; letter-spacing: .02em; line-height: 1.1; }
+.acts .made:hover { background: #3d4d75; }
+.acts .miss { background: #23262d; color: var(--muted); border: 1px solid var(--line); }
+.acts .foul { background: #3b3326; color: var(--accent); }
+.acts .foul:hover { background: #473d2c; }
+.grp-t { color: var(--muted); }
+.astbox { background: #1d2433; border: 1px solid #34405a; border-radius: var(--r); }
+.seg3 button.sel { background: var(--accent); border-color: var(--accent); color: #1b1d22; }
+.maphint.pend { color: var(--accent); }
+.log .it .zone { color: var(--accent); }
+.action-details summary { color: var(--muted); }
+
+/* =========================== ТИТРЫ (graphics*.html) =========================== */
+.desk .preview { border-radius: var(--r); border: 1px solid var(--line); }
+.desk .preview iframe { color-scheme: normal; }   /* иначе браузер заливает прозрачный эфир белым */
+.plate { background: var(--panel2); border: 1px solid transparent; border-radius: var(--r); padding: 12px; }
+.plate.live { border-color: var(--go); background: #26332e; }
+.plate .state { color: var(--ok); }
+.plate .delete { color: var(--dim); }
+.plate .delete:hover { color: var(--bad); }
+.plate a { color: var(--blue); }
+#off { background: var(--halt); color: #fff; }
+#off:disabled { background: var(--panel2); color: var(--dim); }
+#add { background: var(--go); color: #fff; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

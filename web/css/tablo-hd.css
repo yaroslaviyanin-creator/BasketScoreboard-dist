@@ -1,0 +1,61 @@
+/* Прямоугольное табло 1920×1080. Текст в трёх раздельных колонках;
+   оформление берётся с основного табло, без его фигурной маски. */
+#hd { color: #fff; }
+#hd .bgl {
+  position: absolute;
+  inset: 0;
+  background: #04155c url(/assets/tablo/board_bg.png) center / 100% 100% no-repeat;
+}
+html[data-edition=super] #hd {
+  color: #000;
+  font-family: 'Fonema-Bold', 'Adderley', 'Bahnschrift', 'DIN Condensed', 'Arial Narrow', Arial, sans-serif;
+}
+html[data-edition=super] #hd .lbl { font-family: inherit; }
+html[data-edition=super] #hd .bgl {
+  /* Мазки: слой PSD x=221..1108 на холсте 1408×512. */
+  background: #ff6345 url(/assets/tablo/super/board_brush.png) 301px 0 / 1210px 1080px no-repeat;
+}
+html[data-edition=super] #hd .bgl::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 84px; /* 61 из 1408 px на основном экране, два столбца */
+  background: conic-gradient(from 90deg, #fff 25%, #ff6345 0 50%, #fff 0 75%, #ff6345 0) 0 0 / 84px 84px;
+}
+
+/* Имена и фолы обращены к центру, как в макете основного табло. */
+#hd .home { left: 102px; }
+#hd .away { left: 1278px; }
+#hd .nm, #hd .score, #hd .fl, #hd .fv { width: 540px; }
+#hd .nm.home, #hd .fl.home, #hd .fv.home { justify-content: flex-end; }
+#hd .nm.away, #hd .fl.away, #hd .fv.away { justify-content: flex-start; }
+#hd .nm { top: 100px; height: 84px; font-size: 64px; overflow: hidden; }
+#hd .score { top: 224px; height: 480px; font-size: 470px; }
+html[data-edition=super] #hd .score { font-size: 416px; }
+#hd .fl { top: 754px; height: 46px; font-size: 40px; }
+#hd .fv { top: 828px; height: 124px; font-size: 120px; }
+html[data-edition=super] #hd .fv.b1, html[data-edition=super] #hd .fv.b2 { color: #fff; }
+
+/* Время открыто; плашка относится только ко времени на атаку. */
+#hd #lbl-time, #hd #clock { left: 682px; width: 556px; }
+#hd #lbl-time { top: 225px; height: 56px; font-size: 52px; }
+#hd #clock { top: 302px; height: 210px; font-size: 200px; }
+#hd #clock.ot { font-size: 64px; letter-spacing: .02em; }
+#hd .shot-plate {
+  left: 740px;
+  top: 590px;
+  width: 440px;
+  height: 252px;
+  transition: opacity .35s;
+}
+#hd .shot-plate.off { opacity: .25; }
+#hd #lbl-shot, #hd #shot { left: 756px; width: 408px; }
+#hd #lbl-shot { top: 614px; height: 52px; font-size: 43px; }
+#hd #shot { top: 685px; height: 138px; font-size: 175px; }
+#hd #shot.low { color: #ffcc00; }
+#hd #shot.zero { color: #ff4d4d; }
+html[data-edition=super] #hd .shot-plate { display: none; }
+/* Более высокая метрика Fonema: сохраняем зазор между подписью и цифрами. */
+html[data-edition=super] #hd #lbl-shot { top: 590px; }
+html[data-edition=super] #hd #shot { top: 700px; }
+html[data-edition=super] #hd #shot.low, html[data-edition=super] #hd #shot.zero { color: #fff; }

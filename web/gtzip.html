@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Шаблоны GTZIP</title>
+<link rel="stylesheet" href="/css/control.css">
+<link rel="stylesheet" href="/css/gtzip.css">
+<style>
+  main { padding: 14px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); gap: 14px; }
+  #view { height: clamp(280px, 55vh, 760px); background: repeating-conic-gradient(#303746 0 25%, #272e3c 0 50%) 0 / 24px 24px; }
+  .toolbar { padding: 14px 14px 0; flex-wrap: wrap; }
+  .toolbar input { max-width: 100%; }
+  #roster-panel { padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+  #roster-panel summary { cursor: pointer; font-weight: 700; }
+  #rosterRows { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 6px 12px; }
+  .roster-row { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 6px; }
+  .roster-row select { width: 100%; }
+  #layer { width: 100%; }
+  #layer optgroup { font-weight: 700; }
+  #layer option { font-weight: 400; }
+  .location { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .location input { width: 100%; }
+  #edit[hidden] { display: none; }
+  #edit label { display: grid; gap: 4px; }
+  @media(max-width:800px) { main { grid-template-columns: 1fr; } }
+</style>
+<header class="top">
+  <h1>Шаблоны GTZIP</h1><span class="conn" id="conn"></span><span class="sp"></span>
+  <nav><a href="/graphics.html">Титровальщик</a><a href="/gt-overlay.html" target="_blank">Вывод для OBS</a></nav>
+</header>
+<div class="toolbar row">
+  <label>Импорт GTZIP <input id="file" type="file" accept=".gtzip"></label>
+  <label>Шаблон <select id="templates"><option value="">Выбрать</option></select></label>
+  <button id="save" disabled>Сохранить</button>
+  <button id="live" disabled>Вывести в OBS</button>
+  <button id="off" disabled>Снять с эфира</button>
+</div>
+<main>
+  <section class="card col">
+    <div class="row"><strong id="canvas">Предпросмотр</strong><span id="air" class="muted"></span></div>
+    <div class="row">
+      <label for="gtPlayer">Выбранный игрок</label>
+      <select id="gtPlayer" disabled><option>Загрузка состава…</option></select>
+      <span class="small muted">Общий для всех плашек GTZIP</span>
+    </div>
+    <details id="roster-panel" hidden>
+      <summary>Состав этой плашки</summary>
+      <p class="small muted">Привяжи слои к позициям состава. Имя, номер и фото одной позиции берутся у одного игрока.</p>
+      <div class="row" style="margin-bottom:8px">
+        <button data-fill-team="home" disabled>Заполнить хозяевами</button>
+        <button data-fill-team="away" disabled>Заполнить гостями</button>
+        <button id="roster-auto" disabled>Связать типовые слои</button>
+      </div>
+      <div id="rosterRows"></div>
+    </details>
+    <div class="gt-view" id="view"></div>
+    <div id="status" role="status"></div>
+    <div id="warnings" class="small muted"></div>
+  </section>
+  <aside class="card col">
+    <label for="layer">Слой</label><select id="layer" size="9"></select>
+    <div id="edit" class="col" hidden>
+      <label>Данные матча<select id="binding"></select></label>
+      <label><span><input id="visible" type="checkbox"> Видимый слой</span></label>
+      <div class="location">
+        <label>X<input id="x" type="number" step="any"></label><label>Y<input id="y" type="number" step="any"></label>
+        <label>Ширина<input id="w" type="number" min="0" step="any"></label><label>Высота<input id="h" type="number" min="0" step="any"></label>
+      </div>
+    </div>
+  </aside>
+</main>
+<script src="/js/common.js"></script>
+<script src="/js/gt-stage.js"></script>
+<script src="/js/gt-player.js"></script>
+<script src="/js/gt-roster.js"></script>
+<script src="/js/gt-editor.js"></script>
+</html>

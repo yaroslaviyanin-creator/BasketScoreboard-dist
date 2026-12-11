@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Титровальщик · GTZIP</title>
+<link rel="stylesheet" href="/css/control.css">
+<style>
+  .desk { max-width: 1480px; margin: auto; padding: 16px; display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr); align-items: start; gap: 16px; }
+  .preview { position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden;
+    background: repeating-conic-gradient(#29303c 0 25%, #232a35 0 50%) 0 / 24px 24px; }
+  .preview iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .preview p { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; pointer-events: none; }
+  .preview p[hidden] { display: none; }
+  .card h2 { margin: 0; font-size: 18px; }
+  .panel-head { justify-content: space-between; }
+  .plate { padding: 10px; border: 1px solid var(--line, #364152); border-radius: 8px; background: var(--panel2); }
+  .plate.live { border-color: var(--ok); }
+  .plate strong { overflow-wrap: anywhere; }
+  .plate button[data-toggle] { margin-left: auto; }
+  .plate .delete { color: var(--muted); }
+  .plate .state { color: var(--ok); font-weight: 700; }
+  .plate a { color: var(--text); }
+  #status:empty { display: none; }
+  @media (max-width: 850px) { .desk { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Титровальщик</h1>
+  <span id="conn" class="conn"></span>
+  <span class="sp"></span>
+  <nav><a href="/">Все страницы</a><a href="/gt-overlay.html" target="_blank" rel="noopener">Вывод OBS</a></nav>
+</header>
+<main class="desk">
+  <section class="card col">
+    <div class="row panel-head"><h2>Эфир</h2><button id="off" disabled>Снять все <span class="kbd" id="off-key"></span></button></div>
+    <div class="row">
+      <label for="gtPlayer">Выбранный игрок</label>
+      <select id="gtPlayer" disabled><option>Загрузка состава…</option></select>
+      <span class="small muted">Общий для всех плашек GTZIP</span>
+    </div>
+    <div class="preview">
+      <iframe src="/gt-overlay.html" title="Предпросмотр эфира"></iframe>
+      <p id="blank" class="muted">Эфир пуст</p>
+    </div>
+    <span id="current" class="small muted"></span>
+  </section>
+  <section class="card col">
+    <div class="row panel-head">
+      <h2>Плашки</h2>
+      <button id="add">Добавить GTZIP</button>
+      <input id="file" type="file" accept=".gtzip" hidden>
+    </div>
+    <div id="status" class="small" role="status"></div>
+    <div id="library" class="col"><span class="muted">Загрузка…</span></div>
+  </section>
+</main>
+<script src="/js/common.js"></script>
+<script src="/js/gt-stage.js"></script>
+<script src="/js/shortcuts.js"></script>
+<script src="/js/gt-player.js"></script>
+<script src="/js/gt-desk.js"></script>
+</body>
+</html>

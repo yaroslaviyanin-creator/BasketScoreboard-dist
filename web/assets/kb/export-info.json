@@ -1,0 +1,290 @@
+{
+ "p1_vec_-243_-124.png": {
+  "psd": "1.Плашка Счёт.psd",
+  "layer": "Vector 4",
+  "kind": "pixel",
+  "bbox": [
+   -243,
+   -124,
+   651,
+   1399
+  ],
+  "visible": true,
+  "size": [
+   894,
+   1523
+  ]
+ },
+ "p1_logo_115_42.png": {
+  "psd": "1.Плашка Счёт.psd",
+  "layer": "image 24",
+  "kind": "pixel",
+  "bbox": [
+   115,
+   42,
+   466,
+   536
+  ],
+  "visible": true,
+  "size": [
+   351,
+   494
+  ]
+ },
+ "p2_vec_818_-480.png": {
+  "psd": "2.Результаты сыгранных матчей..psd",
+  "layer": "Vector 4",
+  "kind": "pixel",
+  "bbox": [
+   818,
+   -480,
+   2857,
+   502
+  ],
+  "visible": true,
+  "size": [
+   2039,
+   982
+  ]
+ },
+ "p2_g33_1504_8.png": {
+  "psd": "2.Результаты сыгранных матчей..psd",
+  "layer": "Group 33",
+  "kind": "smartobject",
+  "bbox": [
+   1504,
+   8,
+   2048,
+   155
+  ],
+  "visible": false,
+  "size": [
+   544,
+   147
+  ]
+ },
+ "p2_tex_13_448.png": {
+  "psd": "2.Результаты сыгранных матчей..psd",
+  "layer": "Прямоугольник 1 копия 3",
+  "kind": "shape",
+  "bbox": [
+   13,
+   448,
+   1906,
+   598
+  ],
+  "visible": true,
+  "size": [
+   1893,
+   150
+  ]
+ },
+ "p2_logo_85_28.png": {
+  "psd": "2.Результаты сыгранных матчей..psd",
+  "layer": "image 24",
+  "kind": "smartobject",
+  "bbox": [
+   85,
+   28,
+   153,
+   123
+  ],
+  "visible": true,
+  "size": [
+   68,
+   95
+  ]
+ },
+ "p3_tex_7_22.png": {
+  "psd": "3.Плашка Превью матча..psd",
+  "layer": "Прямоугольник 1 копия 3",
+  "kind": "smartobject",
+  "bbox": [
+   7,
+   22,
+   1913,
+   478
+  ],
+  "visible": true,
+  "size": [
+   1906,
+   456
+  ]
+ },
+ "p3_vec_1408_-230.png": {
+  "psd": "3.Плашка Превью матча..psd",
+  "layer": "Vector 4",
+  "kind": "smartobject",
+  "bbox": [
+   1408,
+   -230,
+   2086,
+   901
+  ],
+  "visible": true,
+  "size": [
+   678,
+   1131
+  ]
+ },
+ "p3_vec_-167_-230.png": {
+  "psd": "3.Плашка Превью матча..psd",
+  "layer": "Vector 4",
+  "kind": "smartobject",
+  "bbox": [
+   -167,
+   -230,
+   512,
+   901
+  ],
+  "visible": true,
+  "size": [
+   679,
+   1131
+  ]
+ },
+ "p3_g33_1528_22.png": {
+  "psd": "3.Плашка Превью матча..psd",
+  "layer": "Group 33",
+  "kind": "smartobject",
+  "bbox": [
+   1528,
+   22,
+   1976,
+   143
+  ],
+  "visible": false,
+  "size": [
+   448,
+   121
+  ]
+ },
+ "p3_logo_900_163.png": {
+  "psd": "3.Плашка Превью матча..psd",
+  "layer": "image 24",
+  "kind": "smartobject",
+  "bbox": [
+   900,
+   163,
+   1023,
+   336
+  ],
+  "visible": true,
+  "size": [
+   123,
+   173
+  ]
+ },
+ "p5_tex_30_-8.png": {
+  "psd": "5.Плашка Составы команд..psd",
+  "layer": "Прямоугольник 1 копия 3",
+  "kind": "smartobject",
+  "bbox": [
+   30,
+   -8,
+   1894,
+   518
+  ],
+  "visible": true,
+  "size": [
+   1864,
+   526
+  ]
+ },
+ "p5_vec_66_-389.png": {
+  "psd": "5.Плашка Составы команд..psd",
+  "layer": "Vector 4",
+  "kind": "pixel",
+  "bbox": [
+   66,
+   -389,
+   1855,
+   164
+  ],
+  "visible": true,
+  "size": [
+   1789,
+   553
+  ]
+ },
+ "p5_tex_-8_372.png": {
+  "psd": "5.Плашка Составы команд..psd",
+  "layer": "Прямоугольник 1 копия 3",
+  "kind": "shape",
+  "bbox": [
+   -8,
+   372,
+   1929,
+   447
+  ],
+  "visible": true,
+  "size": [
+   1937,
+   75
+  ]
+ },
+ "p5_logo_930_60.png": {
+  "psd": "5.Плашка Составы команд..psd",
+  "layer": "image 24",
+  "kind": "smartobject",
+  "bbox": [
+   930,
+   60,
+   991,
+   146
+  ],
+  "visible": true,
+  "size": [
+   61,
+   86
+  ]
+ },
+ "p6_vec_1429_-201.png": {
+  "psd": "6.Плашка Комментаторы.psd",
+  "layer": "Vector 4",
+  "kind": "smartobject",
+  "bbox": [
+   1429,
+   -201,
+   2705,
+   654
+  ],
+  "visible": true,
+  "size": [
+   1276,
+   855
+  ]
+ },
+ "p6_tex_11_3.png": {
+  "psd": "6.Плашка Комментаторы.psd",
+  "layer": "Прямоугольник 1 копия 3",
+  "kind": "shape",
+  "bbox": [
+   11,
+   3,
+   280,
+   222
+  ],
+  "visible": true,
+  "size": [
+   269,
+   219
+  ]
+ },
+ "p6_mic_82_31.png": {
+  "psd": "6.Плашка Комментаторы.psd",
+  "layer": "икрофон",
+  "kind": "smartobject",
+  "bbox": [
+   82,
+   31,
+   209,
+   195
+  ],
+  "visible": true,
+  "size": [
+   127,
+   164
+  ]
+ }
+}

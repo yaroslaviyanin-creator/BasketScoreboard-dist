@@ -1,0 +1,44 @@
+/* Плашки «Суперкубок РФБ 3х3». Холст 3840×2160, единицы = пункты PDF-макета, масштаб ставит sc-plates.js */
+@font-face { font-family: 'SC Num'; src: url(/assets/tablo/fonts/adderley_bold.otf) format('opentype'); font-weight: 700; }
+:root { --o:#FF6446; --l:#EBF0F0; --g:#E0E0E0; --b:#006DFF; --p:#FF39AB; --k:#000; }
+#sc { position:absolute; left:0; top:0; width:3840px; height:2160px; transform-origin:0 0; overflow:hidden; pointer-events:none; color:#000; }
+#sc *, #sc *::before, #sc *::after { box-sizing:border-box; margin:0; padding:0; }
+/* CyGrotesk Key Demi / Steinbeck Regular / DGMFette: ставятся в систему — подхватятся через local() */
+#sc .h { font-family:'CyGrotesk Key Demi','CyGrotesk-KeyDemi','CyGroteskKey-Demi','Arial Black','Helvetica Neue',Arial,sans-serif; font-weight:800; }
+#sc .r { font-family:'Steinbeck','Steinbeck-Regular','Helvetica Neue',Arial,sans-serif; font-weight:400; }
+#sc .n { font-family:'DGMFette-Regular','DGMFette','SC Num','Arial Black',sans-serif; font-weight:700; }
+#sc .scp { position:absolute; opacity:0; transition:opacity .35s ease, transform .45s cubic-bezier(.2,.8,.2,1); transform:translateY(40px); }
+#sc .scp.show { opacity:1; transform:none; }
+#sc .fit { white-space:nowrap; overflow:hidden; }
+#sc .logo { background:var(--o) url(/assets/sc/logo.png) center / auto 66% no-repeat; }
+#sc .shield { width:56px; height:64px; }
+/* ---- 4. Титр игры (табло матча) ---- */
+#sc-bug { left:200px; top:1700px; width:1000px; height:384px; }
+#sc-bug .clk { position:absolute; right:0; top:0; height:74px; display:flex; }
+#sc-bug .clk .t { background:#000; color:#fff; padding:0 22px; font-size:56px; line-height:74px; }
+#sc-bug .clk .s { background:var(--o); width:62px; text-align:center; font-size:56px; line-height:74px; }
+#sc-bug .tile { position:absolute; left:0; top:74px; width:187px; height:240px; }
+#sc-bug .row { position:absolute; left:187px; right:0; height:120px; display:flex; align-items:center; }
+#sc-bug .row.a { top:74px; background:var(--l); } #sc-bug .row.b { top:194px; background:var(--l); }
+#sc-bug .row::before { content:''; position:absolute; left:0; top:0; bottom:0; width:12px; background:var(--b); }
+#sc-bug .row.b::before { background:var(--p); }
+#sc-bug .nm { flex:1; padding-left:44px; font-size:68px; min-width:0; }
+#sc-bug .sc { width:190px; height:100%; background:var(--g); text-align:center; font-size:84px; line-height:120px; }
+#sc-bug .fl { width:90px; height:100%; background:var(--o); text-align:center; font-size:56px; line-height:120px; }
+#sc-bug .cap { position:absolute; left:0; top:314px; width:360px; height:70px; background:var(--l); padding-left:0; font-size:48px; line-height:70px; text-indent:0; }
+#sc-bug .cap.fixture { width: 720px; }
+/* ---- 2. Составы двух команд ---- */
+#sc-rosters2 { left:906px; top:1380px; width:2028px; height:413px; }
+#sc-rosters2 .half { position:absolute; top:0; width:908px; }
+#sc-rosters2 .half.L { left:0; } #sc-rosters2 .half.R { right:0; }
+#sc-rosters2 .hd { height:66px; background:var(--o); display:flex; align-items:center; justify-content:space-between; padding:0 34px 0 46px; font-size:54px; }
+#sc-rosters2 .hd .c { font-size:44px; }
+#sc-rosters2 .li { height:66px; display:flex; align-items:center; justify-content:space-between; padding:0 34px 0 46px; font-size:56px; white-space:nowrap; overflow:hidden; }
+#sc-rosters2 .li:nth-child(even) { background:var(--g); } #sc-rosters2 .li:nth-child(odd) { background:var(--l); }
+#sc-rosters2 .li .num { font-size:66px; }
+#sc-rosters2 .half.L::before { content:''; position:absolute; left:0; top:66px; bottom:0; width:15px; background:var(--p); }
+#sc-rosters2 .half.R::before { content:''; position:absolute; right:0; top:66px; bottom:0; width:15px; background:var(--b); }
+#sc-rosters2 .mid { position:absolute; left:908px; top:0; width:212px; height:413px; background:var(--o); }
+#sc-rosters2 .mid .st { height:66px; background:var(--l); text-align:center; line-height:66px; font-size:38px; }
+#sc-rosters2 .mid .logo { position:absolute; left:0; top:66px; width:100%; bottom:0; }
+#sc.still .scp { transition:none; }
